@@ -1,0 +1,273 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: JobLens - 서버리스 AI 채용공고 요약 알리미 (수집/요약 Lambda, DynamoDB, HTTP API, S3+CloudFront, SES)
+
+# 계정 ID, 리전, 키는 템플릿에 넣지 않는다. 기업 실습 계정과 개인 계정 어디에든 같은 템플릿으로 배포한다.
+
+Parameters:
+  LlmProvider:
+    Type: String
+    Default: anthropic
+    AllowedValues: [anthropic, bedrock]
+    Description: LLM 제공자. 기업 실습 계정은 bedrock(키 불필요), 개인 계정은 anthropic.
+  BedrockModelId:
+    Type: String
+    Default: ""
+    Description: LlmProvider=bedrock 일 때 모델 또는 추론 프로파일 ID (aws bedrock list-foundation-models 로 확인)
+  AnthropicModel:
+    Type: String
+    Default: claude-haiku-5-5
+  AnthropicApiKeySsmParam:
+    Type: String
+    Default: /joblens/anthropic-api-key
+    Description: Anthropic API 키가 든 SSM Parameter Store(SecureString) 이름. 키 값 자체는 템플릿에 두지 않는다.
+  GreenhouseBoards:
+    Type: String
+    Default: stripe,databricks
+    Description: 쉼표로 구분한 Greenhouse 보드 이름
+  DailyLlmCap:
+    Type: Number
+    Default: 50
+    MinValue: 0
+    MaxValue: 500
+    Description: 하루 LLM 호출 상한 (비용 보호)
+  NotifyEmail:
+    Type: String
+    Default: ""
+    Description: 요약 메일을 받을 주소(발신 주소 겸용, SES 인증 메일 수신 필요). 비우면 메일 기능을 만들지 않는다.
+  CollectorSchedule:
+    Type: String
+    Default: cron(0 21 * * ? *)
+    Description: 수집 실행 시각 (UTC). 기본 21:00 UTC = 06:00 KST
+  NotifierSchedule:
+    Type: String
+    Default: cron(30 21 * * ? *)
+    Description: 메일 발송 시각 (UTC). 수집 30분 뒤
+
+Conditions:
+  HasEmail: !Not [!Equals [!Ref NotifyEmail, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.13
+    MemorySize: 256
+    Timeout: 30
+    CodeUri: src/
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref JobsTable
+
+Resources:
+  # ---------- 데이터 ----------
+  JobsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: job_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: job_id
+          KeyType: HASH
+
+  # ---------- 수집 + 요약 ----------
+  CollectorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+  CollectorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: joblens.collector.lambda_handler
+      Timeout: 600
+      LoggingConfig:
+        LogGroup: !Ref CollectorLogGroup
+      Environment:
+        Variables:
+          LLM_PROVIDER: !Ref LlmProvider
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          ANTHROPIC_MODEL: !Ref AnthropicModel
+          ANTHROPIC_API_KEY_SSM_PARAM: !Ref AnthropicApiKeySsmParam
+          GREENHOUSE_BOARDS: !Ref GreenhouseBoards
+          DAILY_LLM_CAP: !Ref DailyLlmCap
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Scan]
+              Resource: !GetAtt JobsTable.Arn
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AnthropicApiKeySsmParam}
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub arn:${AWS::Partition}:bedrock:*::foundation-model/*
+                - !Sub arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/*
+      Events:
+        Daily:
+          Type: Schedule
+          Properties:
+            Schedule: !Ref CollectorSchedule
+
+  # ---------- 조회 API ----------
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Sub https://${SiteDistribution.DomainName}
+        AllowMethods: [GET]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: joblens.api.lambda_handler
+      LoggingConfig:
+        LogGroup: !Ref ApiLogGroup
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:Scan]
+              Resource: !GetAtt JobsTable.Arn
+      Events:
+        ListJobs:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Method: GET, Path: /jobs}
+        GetJob:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Method: GET, Path: "/jobs/{id}"}
+        Tags:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Method: GET, Path: /tags}
+        Health:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Method: GET, Path: /health}
+
+  # ---------- 하루 1회 요약 메일 (NotifyEmail 이 있을 때만) ----------
+  SenderIdentity:
+    Type: AWS::SES::EmailIdentity
+    Condition: HasEmail
+    Properties:
+      EmailIdentity: !Ref NotifyEmail
+
+  NotifierLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: HasEmail
+    Properties:
+      RetentionInDays: 14
+
+  NotifierFunction:
+    Type: AWS::Serverless::Function
+    Condition: HasEmail
+    Properties:
+      Handler: joblens.notifier.lambda_handler
+      Timeout: 60
+      LoggingConfig:
+        LogGroup: !Ref NotifierLogGroup
+      Environment:
+        Variables:
+          SENDER_EMAIL: !Ref NotifyEmail
+          NOTIFY_EMAIL: !Ref NotifyEmail
+          SES_REGION: !Ref AWS::Region
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:Scan]
+              Resource: !GetAtt JobsTable.Arn
+            - Effect: Allow
+              Action: ses:SendEmail
+              Resource: !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/${NotifyEmail}
+      Events:
+        Daily:
+          Type: Schedule
+          Properties:
+            Schedule: !Ref NotifierSchedule
+
+  # ---------- 정적 웹 (S3 비공개 + CloudFront OAC) ----------
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  SiteOac:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub ${AWS::StackName}-oac
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt SiteOac.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          # 소규모 포트폴리오: 배포 직후 config.json/index.html 이 바로 반영되도록 캐시를 끈다 (CachingDisabled)
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+
+  # CloudFront 배포만 이 버킷의 객체를 읽을 수 있다 (Principal 은 서비스, SourceArn 으로 한정)
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${SiteBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}
+
+Outputs:
+  SiteUrl:
+    Value: !Sub https://${SiteDistribution.DomainName}
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}
+  BucketName:
+    Value: !Ref SiteBucket
+  TableName:
+    Value: !Ref JobsTable
+  CollectorFunctionName:
+    Value: !Ref CollectorFunction
+  DistributionId:
+    Value: !Ref SiteDistribution

@@ -1,0 +1,672 @@
+F.FFFFFFFF.E..EEFFFFFFFFFFFFFFFFFF.FFFFFFFFFFFFFFFFFF.EEEEEEEEEEEEEE.F.EE.E
+======================================================================
+ERROR: test_try_add_usage_is_all_or_nothing (test_review_regressions.DailyCapIsPerCall.test_try_add_usage_is_all_or_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 385, in test_try_add_usage_is_all_or_nothing
+    self.assertTrue(st.try_add_usage("d", 2))
+                    ^^^^^^^^^^^^^^^^
+AttributeError: 'InMemoryStore' object has no attribute 'try_add_usage'. Did you mean: 'add_usage'?
+
+======================================================================
+ERROR: test_try_add_usage_enforces_cap_with_condition (test_review_regressions.DynamoStoreTests.test_try_add_usage_enforces_cap_with_condition)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 450, in test_try_add_usage_enforces_cap_with_condition
+    self.assertTrue(ds.try_add_usage("d", 2))
+                    ^^^^^^^^^^^^^^^^
+AttributeError: 'DynamoStore' object has no attribute 'try_add_usage'. Did you mean: 'add_usage'?
+
+======================================================================
+ERROR: test_unexpected_dynamo_errors_are_not_swallowed (test_review_regressions.DynamoStoreTests.test_unexpected_dynamo_errors_are_not_swallowed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 463, in test_unexpected_dynamo_errors_are_not_swallowed
+    DynamoStore("t", table=Boom()).try_add_usage("d", 2)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DynamoStore' object has no attribute 'try_add_usage'. Did you mean: 'add_usage'?
+
+======================================================================
+ERROR: setUpClass (test_review_regressions.LauncherFailClosed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 132, in setUpClass
+    shutil.copy(os.path.join(ROOT, ".claude", "hooks", "run-guard.sh"), cls.dir)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 489, in copy
+    copyfile(src, dst, follow_symlinks=follow_symlinks)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\Lib\shutil.py", line 313, in copyfile
+    with open(src, 'rb') as fsrc:
+         ~~~~^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\USER\\orca\\workspaces\\생성형 ai 심화 프로잭트\\아이디어\\.claude\\hooks\\run-guard.sh'
+
+======================================================================
+ERROR: test_anthropic_http_codes (test_review_regressions.ProviderErrorClassification.test_anthropic_http_codes) (code=401)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 328, in test_anthropic_http_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_anthropic_http_codes (test_review_regressions.ProviderErrorClassification.test_anthropic_http_codes) (code=403)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 328, in test_anthropic_http_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_anthropic_http_codes (test_review_regressions.ProviderErrorClassification.test_anthropic_http_codes) (code=404)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 328, in test_anthropic_http_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_anthropic_http_codes (test_review_regressions.ProviderErrorClassification.test_anthropic_http_codes) (code=400)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 328, in test_anthropic_http_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_anthropic_http_codes (test_review_regressions.ProviderErrorClassification.test_anthropic_http_codes) (code=429)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 328, in test_anthropic_http_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_anthropic_http_codes (test_review_regressions.ProviderErrorClassification.test_anthropic_http_codes) (code=500)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 328, in test_anthropic_http_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_anthropic_http_codes (test_review_regressions.ProviderErrorClassification.test_anthropic_http_codes) (code=529)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 328, in test_anthropic_http_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_bedrock_error_codes (test_review_regressions.ProviderErrorClassification.test_bedrock_error_codes) (code='AccessDeniedException')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 353, in test_bedrock_error_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_bedrock_error_codes (test_review_regressions.ProviderErrorClassification.test_bedrock_error_codes) (code='ValidationException')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 353, in test_bedrock_error_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_bedrock_error_codes (test_review_regressions.ProviderErrorClassification.test_bedrock_error_codes) (code='ResourceNotFoundException')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 353, in test_bedrock_error_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_bedrock_error_codes (test_review_regressions.ProviderErrorClassification.test_bedrock_error_codes) (code='ThrottlingException')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 353, in test_bedrock_error_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_bedrock_error_codes (test_review_regressions.ProviderErrorClassification.test_bedrock_error_codes) (code='ModelTimeoutException')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 353, in test_bedrock_error_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_bedrock_error_codes (test_review_regressions.ProviderErrorClassification.test_bedrock_error_codes) (code='ServiceUnavailableException')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 353, in test_bedrock_error_codes
+    self.assertEqual(ctx.exception.fatal, fatal)
+                     ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'LLMError' object has no attribute 'fatal'
+
+======================================================================
+ERROR: test_fatal_error_aborts_run_and_keeps_jobs_pending (test_review_regressions.TransientFailuresAreRetried.test_fatal_error_aborts_run_and_keeps_jobs_pending)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 293, in test_fatal_error_aborts_run_and_keeps_jobs_pending
+    llm = Scripted([LLMError("AccessDenied", fatal=True)])
+                    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: LLMError() takes no keyword arguments
+
+======================================================================
+ERROR: test_gives_up_after_max_attempts (test_review_regressions.TransientFailuresAreRetried.test_gives_up_after_max_attempts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 285, in test_gives_up_after_max_attempts
+    for _ in range(collector.MAX_ATTEMPTS):
+                   ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'joblens.collector' has no attribute 'MAX_ATTEMPTS'
+
+======================================================================
+ERROR: test_transient_error_keeps_job_pending_then_succeeds_next_run (test_review_regressions.TransientFailuresAreRetried.test_transient_error_keeps_job_pending_then_succeeds_next_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 278, in test_transient_error_keeps_job_pending_then_succeeds_next_run
+    self.assertEqual((job.status, job.attempts), ("pending", 1))
+                                  ^^^^^^^^^^^^
+AttributeError: 'Job' object has no attribute 'attempts'
+
+======================================================================
+FAIL: test_guard_log_never_contains_the_secret (test_review_regressions.BashSecrets.test_guard_log_never_contains_the_secret)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 230, in test_guard_log_never_contains_the_secret
+    self.assertEqual(self.bash_secret(f"echo {FAKE_ANTHROPIC} > notes.txt", proj).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_secret_on_command_line_is_blocked (test_review_regressions.BashSecrets.test_secret_on_command_line_is_blocked) (cmd='echo sk-ant-api03-xxxxxxxxxxxx')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 216, in test_secret_on_command_line_is_blocked
+    self.assertEqual(self.bash_secret(cmd).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_secret_on_command_line_is_blocked (test_review_regressions.BashSecrets.test_secret_on_command_line_is_blocked) (cmd='aws ssm put-parameter --name /')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 216, in test_secret_on_command_line_is_blocked
+    self.assertEqual(self.bash_secret(cmd).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_writing_dotenv_from_shell_is_blocked (test_review_regressions.BashSecrets.test_writing_dotenv_from_shell_is_blocked) (cmd='echo A=1 > .env')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 221, in test_writing_dotenv_from_shell_is_blocked
+    self.assertEqual(self.bash_secret(cmd).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_writing_dotenv_from_shell_is_blocked (test_review_regressions.BashSecrets.test_writing_dotenv_from_shell_is_blocked) (cmd='echo A=1 >> .env.local')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 221, in test_writing_dotenv_from_shell_is_blocked
+    self.assertEqual(self.bash_secret(cmd).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_writing_dotenv_from_shell_is_blocked (test_review_regressions.BashSecrets.test_writing_dotenv_from_shell_is_blocked) (cmd='cat x | tee .env')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 221, in test_writing_dotenv_from_shell_is_blocked
+    self.assertEqual(self.bash_secret(cmd).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_empty_content_does_not_consume_the_cap (test_review_regressions.DailyCapIsPerCall.test_empty_content_does_not_consume_the_cap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 367, in test_empty_content_does_not_consume_the_cap
+    self.assertEqual(st.get_usage(collector.today()), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_pending_jobs_are_processed_newest_first (test_review_regressions.DailyCapIsPerCall.test_pending_jobs_are_processed_newest_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 381, in test_pending_jobs_are_processed_newest_first
+    self.assertTrue(done[0].url.endswith("/20"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_retries_cannot_exceed_the_cap (test_review_regressions.DailyCapIsPerCall.test_retries_cannot_exceed_the_cap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 360, in test_retries_cannot_exceed_the_cap
+    self.assertLessEqual(llm.calls, 5)  # 수정 전: 10회
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 10 not less than or equal to 5
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws --profile joblens-lab s3 rb s3://bucket')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws --profile=joblens-lab s3 rb s3://bucket')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws --region us-east-1 --profile joblens-lab cloudformation delete-stack --stack-name x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws --no-cli-pager --profile joblens-lab lambda delete-function --function-name f')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws --profile joblens-lab iam create-access-key --user-name u')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='echo --profile joblens-lab; aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws s3 ls --profile joblens-lab && aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='sudo aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='xargs aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='(aws s3 ls)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='bash -c "aws s3 ls"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='bash -c "aws --profile joblens-lab s3 rb s3://b"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='& $sam deploy --stack-name joblens')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='& "C:\\Program Files\\Amazon\\AWSSAMCLI\\bin\\sam.cmd" deploy')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws.exe s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws secretsmanager get-secret-value --secret-id x --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws ssm get-parameter --name /joblens/k --with-decryption --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_review_regressions.GuardAwsRegression.test_bypasses_are_blocked) (cmd='aws --profile joblens-lab ssm get-parameter --with-decryption --name /x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 86, in test_bypasses_are_blocked
+    self.assertEqual(run_hook("guard_aws.py", bash(cmd)).returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_aws.py', text='not json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Hook input is not valid JSON: Expecting value: line 1 column 1 (char 0)
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_aws.py', text='[]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_aws.py", line 53, in <module>
+    command = (read_payload().get("tool_input") or {}).get("command", "") or ""
+               ^^^^^^^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_aws.py', text='null')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_aws.py", line 53, in <module>
+    command = (read_payload().get("tool_input") or {}).get("command", "") or ""
+               ^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_aws.py', text='{"tool_input": "x"}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_aws.py", line 53, in <module>
+    command = (read_payload().get("tool_input") or {}).get("command", "") or ""
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_aws.py', text='{"tool_input": {"com')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_aws.py", line 56, in <module>
+    if re.search(pattern, command, re.IGNORECASE):
+       ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\Lib\re\__init__.py", line 177, in search
+    return _compile(pattern, flags).search(string)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+TypeError: expected string or bytes-like object, got 'int'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_aws.py', text='ÿ')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Hook input is not valid JSON: Expecting value: line 1 column 1 (char 0)
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_bash.py', text='not json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Hook input is not valid JSON: Expecting value: line 1 column 1 (char 0)
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_bash.py', text='[]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_bash.py", line 26, in <module>
+    command = (read_payload().get("tool_input") or {}).get("command", "") or ""
+               ^^^^^^^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_bash.py', text='null')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_bash.py", line 26, in <module>
+    command = (read_payload().get("tool_input") or {}).get("command", "") or ""
+               ^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_bash.py', text='{"tool_input": "x"}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_bash.py", line 26, in <module>
+    command = (read_payload().get("tool_input") or {}).get("command", "") or ""
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_bash.py', text='{"tool_input": {"com')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_bash.py", line 29, in <module>
+    if re.search(pattern, command, re.IGNORECASE):
+       ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\Lib\re\__init__.py", line 177, in search
+    return _compile(pattern, flags).search(string)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+TypeError: expected string or bytes-like object, got 'int'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_bash.py', text='ÿ')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Hook input is not valid JSON: Expecting value: line 1 column 1 (char 0)
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_secrets.py', text='not json')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Hook input is not valid JSON: Expecting value: line 1 column 1 (char 0)
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_secrets.py', text='[]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_secrets.py", line 17, in <module>
+    ti = payload.get("tool_input") or {}
+         ^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_secrets.py', text='null')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_secrets.py", line 17, in <module>
+    ti = payload.get("tool_input") or {}
+         ^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_secrets.py', text='{"tool_input": "x"}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\.claude\hooks\guard_secrets.py", line 18, in <module>
+    path = ti.get("file_path") or ti.get("path") or ""
+           ^^^^^^
+AttributeError: 'str' object has no attribute 'get'
+
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_secrets.py', text='{"tool_input": {"com')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : 
+
+======================================================================
+FAIL: test_pretooluse_guards_exit_2_on_bad_input (test_review_regressions.GuardsFailClosed.test_pretooluse_guards_exit_2_on_bad_input) (script='guard_secrets.py', text='ÿ')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 113, in test_pretooluse_guards_exit_2_on_bad_input
+    self.assertEqual(p.returncode, 2, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Hook input is not valid JSON: Expecting value: line 1 column 1 (char 0)
+
+
+======================================================================
+FAIL: test_guards_registered_through_fail_closed_launcher (test_review_regressions.SettingsWiring.test_guards_registered_through_fail_closed_launcher)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_review_regressions.py", line 180, in test_guards_registered_through_fail_closed_launcher
+    self.assertIn(f"run-guard.sh {script}", pre_bash.replace('"', ""), script)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'run-guard.sh guard_aws.py' not found in 'PY=$(command -v python3 || command -v python); $PY $CLAUDE_PROJECT_DIR/.claude/hooks/guard_aws.py || PY=$(command -v python3 || command -v python); $PY $CLAUDE_PROJECT_DIR/.claude/hooks/guard_bash.py' : guard_aws.py
+
+----------------------------------------------------------------------
+Ran 26 tests in 14.676s
+
+FAILED (failures=46, errors=20)

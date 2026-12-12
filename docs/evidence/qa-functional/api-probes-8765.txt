@@ -1,0 +1,64 @@
+# F1 정상 경로
+health                             GET     /health                                                        -> 200 [application/json; charset=utf-8] {"ok": true}
+jobs default                       GET     /jobs                                                          -> 200 [application/json; charset=utf-8] {"count": 30, "jobs": [{"job_id": "5fcc1221a15a2eec", "company": "Databricks", "title": "A
+   count=30 returned=30 keys=['company', 'experience_level', 'job_id', 'llm_provider', 'location', 'posted_at', 'summary', 'tags', 'title', 'url']
+# F2 limit 경계값
+   limit='0'        status=200 returned=1
+   limit='-1'       status=200 returned=1
+   limit='1'        status=200 returned=1
+   limit='100'      status=200 returned=30
+   limit='100000'   status=200 returned=30
+   limit='abc'      status=200 returned=30
+   limit=''         status=200 returned=30
+   limit='1e3'      status=200 returned=30
+   limit='٣'        status=ERR returned=-
+# F3 필터/검색 비정상 입력
+   /jobs?tag=%00                                    status=200 count=0
+   /jobs?q=%ff%fe                                   status=200 count=0
+   /jobs?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa   status=200 count=0
+   /jobs?q=.*%5B(                                   status=200 count=0
+   /jobs?tag=AWS                                    status=200 count=3
+   /jobs?level=INTERN                               status=200 count=19
+   /jobs?tag=aws&tag=python                         status=200 count=3
+   /jobs?q=%E2%80%AE                                status=200 count=0
+# F4 단건 조회 / 라우팅
+route                              GET     /jobs/nope                                                     -> 404 [application/json; charset=utf-8] {"error": "not_found"}
+route                              GET     /jobs/                                                         -> 404 [application/json; charset=utf-8] {"error": "not_found"}
+route                              GET     /jobs/a%20b                                                    -> 404 [application/json; charset=utf-8] {"error": "not_found"}
+route                              GET     /jobs/..%2f..%2fhealth                                         -> 404 [application/json; charset=utf-8] {"error": "not_found"}
+route                              GET     /tags                                                          -> 200 [application/json; charset=utf-8] {"tags": [{"tag": "go", "count": 16}, {"tag": "java", "count": 14}, {"tag": "python", "cou
+route                              GET     /tags?x=1                                                      -> 200 [application/json; charset=utf-8] {"tags": [{"tag": "go", "count": 16}, {"tag": "java", "count": 14}, {"tag": "python", "cou
+route                              GET     /JOBS                                                          -> 404 [application/json; charset=utf-8] {"error": "not_found"}
+route                              GET     /jobs%2F                                                       -> 404 [application/json; charset=utf-8] {"error": "not_found"}
+# F5 허용되지 않는 메서드
+method                             POST    /jobs                                                          -> 501 [text/html;charset=utf-8] <!DOCTYPE HTML> <html lang="en">     <head>         <meta charset="utf-8">         <style 
+method                             PUT     /jobs                                                          -> 501 [text/html;charset=utf-8] <!DOCTYPE HTML> <html lang="en">     <head>         <meta charset="utf-8">         <style 
+method                             DELETE  /jobs                                                          -> 501 [text/html;charset=utf-8] <!DOCTYPE HTML> <html lang="en">     <head>         <meta charset="utf-8">         <style 
+method                             HEAD    /jobs                                                          -> 501 [text/html;charset=utf-8] 
+method                             OPTIONS /jobs                                                          -> 501 [text/html;charset=utf-8] <!DOCTYPE HTML> <html lang="en">     <head>         <meta charset="utf-8">         <style 
+method                             PATCH   /jobs                                                          -> 501 [text/html;charset=utf-8] <!DOCTYPE HTML> <html lang="en">     <head>         <meta charset="utf-8">         <style 
+# F6 경로 이탈 / 비공개 파일 노출
+   /../src/joblens/api.py                         status=404 leaked_private=False size=22
+   /..%2fsrc%2fjoblens%2fapi.py                   status=404 leaked_private=False size=22
+   /%2e%2e/%2e%2e/CLAUDE.md                       status=404 leaked_private=False size=22
+   /..\src\joblens\api.py                         status=404 leaked_private=False size=22
+   //etc/passwd                                   status=404 leaked_private=False size=22
+   /index.html%00.py                              status=404 leaked_private=False size=22
+   /web/../CLAUDE.md                              status=404 leaked_private=False size=22
+   /.claude/settings.json                         status=404 leaked_private=False size=22
+   /data/local-store.json                         status=404 leaked_private=False size=22
+   /template.yaml                                 status=404 leaked_private=False size=22
+   /config.example.json                           status=200 leaked_private=False size=71
+   /index.html                                    status=200 leaked_private=False size=8037
+   /index.html.bak                                status=404 leaked_private=False size=22
+   /%5c..%5cCLAUDE.md                             status=404 leaked_private=False size=22
+# F7 응답 헤더 (정적 / API)
+   /      status=200 server=BaseHTTP/0.6 Python/3.14.3, content-type=text/html; charset=utf-8, cache-control=no-store, x-content-type-options=MISSING, content-security-policy=MISSING, x-frame-options=MISSING, referrer-policy=MISSING, access-control-allow-origin=MISSING
+   /jobs  status=200 server=BaseHTTP/0.6 Python/3.14.3, content-type=application/json; charset=utf-8, cache-control=no-store, x-content-type-options=MISSING, content-security-policy=MISSING, x-frame-options=MISSING, referrer-policy=MISSING, access-control-allow-origin=MISSING
+   /nope  status=404 server=BaseHTTP/0.6 Python/3.14.3, content-type=application/json; charset=utf-8, cache-control=no-store, x-content-type-options=MISSING, content-security-policy=MISSING, x-frame-options=MISSING, referrer-policy=MISSING, access-control-allow-origin=MISSING
+# F8 비정상 요청 형식
+   URL 70KB -> 414 b'<!DOCTYPE HTML>\n<html lang="en">\n    <head>\n        <meta ch'
+   헤더 70KB -> 431 b'<!DOCTYPE HTML>\n<html lang="en">\n    <head>\n        <meta ch'
+   garbage request -> b'<!DOCTYPE HTML>\n<html lang="en">\n    <head>\n        <meta charset="utf-8">\n        <style type="text/css">\n            :'
+# F9 동시 요청 50개
+   statuses=['200'] elapsed=1.09s

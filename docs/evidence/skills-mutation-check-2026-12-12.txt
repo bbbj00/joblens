@@ -1,0 +1,14 @@
+기준(변이 없음): 통과
+CAUGHT   deploy 자동 호출 허용                FAIL: test_side_effect_skills_are_manual_only (test_skills.SkillStructure.test_s
+CAUGHT   rollback 의 사용자 확인 제거           FAIL: test_deploy_and_rollback_enforce_account_safety (test_skills.SkillContent.
+CAUGHT   deploy 배포 명령에서 --profile 제거    FAIL: test_every_account_command_in_deploy_and_rollback_carries_a_profile (test_
+CAUGHT   rollback 의 s3 sync 에서 --profile 제거 FAIL: test_every_account_command_in_deploy_and_rollback_carries_a_profile (test_
+CAUGHT   deploy allowed-tools 에 배포 허용   FAIL: test_allowed_tools_never_grant_dangerous_commands (test_skills.SkillStruct
+CAUGHT   eval 스킬이 없는 옵션을 안내             FAIL: test_eval_summaries_flags_exist (test_skills.SkillCommandDrift.test_eval_s
+CAUGHT   eval 스킬의 사람 채점 원칙 제거           FAIL: test_eval_skill_forbids_self_grading_and_mock (test_skills.SkillContent.te
+CAUGHT   frontmatter 이름 불일치             FAIL: test_frontmatter_fields_and_names (test_skills.SkillStructure.test_frontma
+CAUGHT   없는 문서를 참조                      FAIL: test_referenced_repo_paths_exist (test_skills.SkillContent.test_referenced
+CAUGHT   frontmatter 에 알 수 없는 필드        FAIL: test_frontmatter_fields_and_names (test_skills.SkillStructure.test_frontma
+CAUGHT   description 에 호출 조건 없음         FAIL: test_description_says_what_and_when (test_skills.SkillStructure.test_descr
+
+잡음 11 / 11

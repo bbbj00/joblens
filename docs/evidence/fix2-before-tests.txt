@@ -1,0 +1,530 @@
+.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF.FFFE.........
+======================================================================
+ERROR: test_redirect_padding_does_not_slow_secret_guard (test_hook_hardening.GuardsStayFast.test_redirect_padding_does_not_slow_secret_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 202, in test_redirect_padding_does_not_slow_secret_guard
+    p = self.timed("guard_secrets.py", ">" * 45000 + " echo " + FAKE_AWS_KEY)
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 197, in timed
+    p = run_hook(script, bash(command))
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hooks.py", line 38, in run_hook
+    p = subprocess.run(
+        [sys.executable, os.path.join(HOOKS, script)],
+    ...<3 lines>...
+        timeout=30,
+    )
+  File "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 1220, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\USER\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 1663, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['C:\\Users\\USER\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'C:\\Users\\USER\\orca\\workspaces\\생성형 ai 심화 프로잭트\\아이디어\\.claude\\hooks\\guard_secrets.py']' timed out after 30 seconds
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='AWS_PROFILE=other aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='AWS_PROFILE=joblens-lab-evil aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='a\\ws s3 rb s3://b --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws s3 r\\b s3://b --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws \\\ns3 rb s3://b --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws `\ns3 rb s3://b --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws $S rb s3://b --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws "$SVC" rb --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='timeout 5 aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='timeout -k 3 5 aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='watch -n 5 aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='setsid aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='flock /tmp/x aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='if true; then aws s3 ls; fi')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='! aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd="Start-Process aws -ArgumentList 's3 ls'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws s3 ls # --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='export AWS_PROFILE=joblens-lab; unset AWS_PROFILE; aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='export AWS_PROFILE=joblens-lab; env -u AWS_PROFILE aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='(export AWS_PROFILE=joblens-lab); aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='export AWS_PROFILE=joblens-lab | aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='export AWS_PROFILE=joblens-lab & aws s3 ls')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws s3api put-bucket-policy --bucket b --policy \'{"Statement":[{"Principal":{"AWS":"*"}}]}\' --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws s3 cp x s3://b/x --acl public-read --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws s3api put-bucket-acl --bucket b --grant-read uri=http://acs.amazonaws.com/groups/global/AllUsers --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws bedrock create-provisioned-model-throughput --model-units 1 --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_bypasses_are_blocked (test_hook_hardening.GuardAwsBypasses.test_bypasses_are_blocked) (cmd='aws eks create-cluster --name x --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 94, in test_bypasses_are_blocked
+    self.assertEqual(rc("guard_aws.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_legitimate_and_prose_pass (test_hook_hardening.GuardAwsBypasses.test_legitimate_and_prose_pass) (cmd='git commit -m "docs: never run aws s3 rb"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 100, in test_legitimate_and_prose_pass
+    self.assertEqual(p.returncode, 0, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : 차단됨 (guard_aws): S3 버킷 삭제 (s3 rb)
+대상: git commit -m "docs: never run aws s3 rb"
+이 작업이 정말 필요하면 사용자가 터미널에서 직접 실행하도록 안내하세요. 파괴적이거나 비용이 큰 작업은 에이전트가 하지 않습니다.
+
+
+======================================================================
+FAIL: test_legitimate_and_prose_pass (test_hook_hardening.GuardAwsBypasses.test_legitimate_and_prose_pass) (cmd="grep -rn 'aws s3 sync' docs/")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 100, in test_legitimate_and_prose_pass
+    self.assertEqual(p.returncode, 0, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : 차단됨 (guard_aws): 허용된 프로파일 없이 AWS 계정에 접근
+대상: grep -rn 'aws s3 sync' docs/
+계정 혼동을 막기 위해 각 aws/sam 호출에 `--profile joblens-lab` 또는 `--profile joblens-personal` 을 명시하세요. (기업 실습 계정과 개인 계정을 함께 사용합니다)
+
+
+======================================================================
+FAIL: test_legitimate_and_prose_pass (test_hook_hardening.GuardAwsBypasses.test_legitimate_and_prose_pass) (cmd='sam deploy --help')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 100, in test_legitimate_and_prose_pass
+    self.assertEqual(p.returncode, 0, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : 차단됨 (guard_aws): 허용된 프로파일 없이 AWS 계정에 접근
+대상: sam deploy --help
+계정 혼동을 막기 위해 각 aws/sam 호출에 `--profile joblens-lab` 또는 `--profile joblens-personal` 을 명시하세요. (기업 실습 계정과 개인 계정을 함께 사용합니다)
+
+
+======================================================================
+FAIL: test_legitimate_and_prose_pass (test_hook_hardening.GuardAwsBypasses.test_legitimate_and_prose_pass) (cmd='aws s3 sync s3://b ./local --delete --profile joblens-lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 100, in test_legitimate_and_prose_pass
+    self.assertEqual(p.returncode, 0, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : 차단됨 (guard_aws): S3 sync --delete (원격 파일 삭제)
+대상: aws s3 sync s3://b ./local --delete --profile joblens-lab
+이 작업이 정말 필요하면 사용자가 터미널에서 직접 실행하도록 안내하세요. 파괴적이거나 비용이 큰 작업은 에이전트가 하지 않습니다.
+
+
+======================================================================
+FAIL: test_legitimate_and_prose_pass (test_hook_hardening.GuardAwsBypasses.test_legitimate_and_prose_pass) (cmd='echo aws s3 rb is dangerous')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 100, in test_legitimate_and_prose_pass
+    self.assertEqual(p.returncode, 0, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : 차단됨 (guard_aws): S3 버킷 삭제 (s3 rb)
+대상: echo aws s3 rb is dangerous
+이 작업이 정말 필요하면 사용자가 터미널에서 직접 실행하도록 안내하세요. 파괴적이거나 비용이 큰 작업은 에이전트가 하지 않습니다.
+
+
+======================================================================
+FAIL: test_dangerous_forms_blocked (test_hook_hardening.GuardBashHardening.test_dangerous_forms_blocked) (cmd='rm dir -rf')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 146, in test_dangerous_forms_blocked
+    self.assertEqual(rc("guard_bash.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_dangerous_forms_blocked (test_hook_hardening.GuardBashHardening.test_dangerous_forms_blocked) (cmd='git -C . push --force')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 146, in test_dangerous_forms_blocked
+    self.assertEqual(rc("guard_bash.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_dangerous_forms_blocked (test_hook_hardening.GuardBashHardening.test_dangerous_forms_blocked) (cmd='git push origin +main')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 146, in test_dangerous_forms_blocked
+    self.assertEqual(rc("guard_bash.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_dangerous_forms_blocked (test_hook_hardening.GuardBashHardening.test_dangerous_forms_blocked) (cmd='git push -fu origin main')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 146, in test_dangerous_forms_blocked
+    self.assertEqual(rc("guard_bash.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_dangerous_forms_blocked (test_hook_hardening.GuardBashHardening.test_dangerous_forms_blocked) (cmd='git -c user.name=x reset --hard')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 146, in test_dangerous_forms_blocked
+    self.assertEqual(rc("guard_bash.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_dangerous_forms_blocked (test_hook_hardening.GuardBashHardening.test_dangerous_forms_blocked) (cmd='chmod a+rwx x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 146, in test_dangerous_forms_blocked
+    self.assertEqual(rc("guard_bash.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_dangerous_forms_blocked (test_hook_hardening.GuardBashHardening.test_dangerous_forms_blocked) (cmd='ri -r build')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 146, in test_dangerous_forms_blocked
+    self.assertEqual(rc("guard_bash.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_prose_and_safe_commands_pass (test_hook_hardening.GuardBashHardening.test_prose_and_safe_commands_pass) (cmd='git commit -m "remove rm -rf from docs"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 152, in test_prose_and_safe_commands_pass
+    self.assertEqual(p.returncode, 0, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : 차단됨 (guard_bash): 재귀 삭제 (rm -r 계열)
+대상: git commit -m "remove rm -rf from docs"
+파일을 지우거나 되돌릴 수 없는 작업은 사용자가 직접 확인 후 실행합니다. 다른 방법을 찾으세요.
+
+
+======================================================================
+FAIL: test_prose_and_safe_commands_pass (test_hook_hardening.GuardBashHardening.test_prose_and_safe_commands_pass) (cmd="grep 'rm -rf' README.md")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 152, in test_prose_and_safe_commands_pass
+    self.assertEqual(p.returncode, 0, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : 차단됨 (guard_bash): 재귀 삭제 (rm -r 계열)
+대상: grep 'rm -rf' README.md
+파일을 지우거나 되돌릴 수 없는 작업은 사용자가 직접 확인 후 실행합니다. 다른 방법을 찾으세요.
+
+
+======================================================================
+FAIL: test_prose_and_safe_commands_pass (test_hook_hardening.GuardBashHardening.test_prose_and_safe_commands_pass) (cmd='echo "git push --force"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 152, in test_prose_and_safe_commands_pass
+    self.assertEqual(p.returncode, 0, p.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 : 차단됨 (guard_bash): 강제 push
+대상: echo "git push --force"
+파일을 지우거나 되돌릴 수 없는 작업은 사용자가 직접 확인 후 실행합니다. 다른 방법을 찾으세요.
+
+
+======================================================================
+FAIL: test_blocked (test_hook_hardening.GuardSecretsDotenv.test_blocked) (cmd='Set-Content -Path .env -Value x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 183, in test_blocked
+    self.assertEqual(rc("guard_secrets.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_blocked (test_hook_hardening.GuardSecretsDotenv.test_blocked) (cmd="Add-Content .env.local 'A=1'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 183, in test_blocked
+    self.assertEqual(rc("guard_secrets.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_blocked (test_hook_hardening.GuardSecretsDotenv.test_blocked) (cmd='Out-File -FilePath .env')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 183, in test_blocked
+    self.assertEqual(rc("guard_secrets.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_blocked (test_hook_hardening.GuardSecretsDotenv.test_blocked) (cmd='New-Item -Name .env -ItemType File')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 183, in test_blocked
+    self.assertEqual(rc("guard_secrets.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_blocked (test_hook_hardening.GuardSecretsDotenv.test_blocked) (cmd='cp .env.example .env')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 183, in test_blocked
+    self.assertEqual(rc("guard_secrets.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_blocked (test_hook_hardening.GuardSecretsDotenv.test_blocked) (cmd='mv notes .env.production')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 183, in test_blocked
+    self.assertEqual(rc("guard_secrets.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_blocked (test_hook_hardening.GuardSecretsDotenv.test_blocked) (cmd='sed -i s/a/b/ .env')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 183, in test_blocked
+    self.assertEqual(rc("guard_secrets.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_blocked (test_hook_hardening.GuardSecretsDotenv.test_blocked) (cmd='python -c "open(\'.env\',\'w\').write(\'x\')"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 183, in test_blocked
+    self.assertEqual(rc("guard_secrets.py", cmd), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_oversized_command_is_blocked_not_analyzed (test_hook_hardening.GuardsStayFast.test_oversized_command_is_blocked_not_analyzed) (script='guard_aws.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 216, in test_oversized_command_is_blocked_not_analyzed
+    self.assertEqual(p.returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_oversized_command_is_blocked_not_analyzed (test_hook_hardening.GuardsStayFast.test_oversized_command_is_blocked_not_analyzed) (script='guard_bash.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 216, in test_oversized_command_is_blocked_not_analyzed
+    self.assertEqual(p.returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_oversized_command_is_blocked_not_analyzed (test_hook_hardening.GuardsStayFast.test_oversized_command_is_blocked_not_analyzed) (script='guard_secrets.py')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\USER\orca\workspaces\생성형 ai 심화 프로잭트\아이디어\tests\test_hook_hardening.py", line 216, in test_oversized_command_is_blocked_not_analyzed
+    self.assertEqual(p.returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+----------------------------------------------------------------------
+Ran 19 tests in 41.364s
+
+FAILED (failures=53, errors=1)

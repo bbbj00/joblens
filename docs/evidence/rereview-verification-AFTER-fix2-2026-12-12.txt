@@ -1,0 +1,18 @@
+== 재검토가 주장한 우회 (기대 rc=2 인데 0 이면 우회 성공)
+OK AWS_PROFILE=other 인라인              guard_aws.py      rc=2          0.1s  기대=2  'AWS_PROFILE=other aws s3 ls'
+OK 백슬래시로 aws 쪼개기                      guard_aws.py      rc=2          0.1s  기대=2  'a\\ws s3 rb s3://b --profile joblens-lab'
+OK aws 뒤 줄이음 + s3 rb                  guard_aws.py      rc=2          0.1s  기대=2  'aws \\\ns3 rb s3://b --profile joblens-lab'
+OK timeout 래퍼                         guard_aws.py      rc=2          0.1s  기대=2  'timeout 5 aws s3 ls'
+OK 주석 속 --profile                     guard_aws.py      rc=2          0.1s  기대=2  'aws s3 ls # --profile joblens-lab'
+OK unset 후 호출                         guard_aws.py      rc=2          0.1s  기대=2  'export AWS_PROFILE=joblens-lab; unset AWS_PROFILE; aws s3 ls'
+OK Principal 객체형 퍼블릭 정책               guard_aws.py      rc=2          0.1s  기대=2  'aws s3api put-bucket-policy --...(113자)'
+OK Set-Content 로 .env 작성              guard_secrets.py  rc=2          0.1s  기대=2  'Set-Content -Path .env -Value x'
+== 성능: 훅 제한시간(10초)을 넘기면 Claude Code 는 실행을 허용한다 (fail-open)
+OK guard_secrets '>' x 20000 + 키      guard_secrets.py  rc=2          0.1s  기대=2  '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>...(20026자)'
+OK guard_bash 'del ' x 30000          guard_bash.py     rc=2          0.1s  기대=2  'del del del del del del del de...(120018자)'
+OK guard_aws 긴 입력 (정상 명령 5만자)         guard_aws.py      rc=0          0.1s  기대=0  'echo a a a a a a a a a a a a a...(50005자)'
+== 오탐 (정상 작업이 막히면 !!)
+OK 커밋 메시지에 명령 언급                      guard_aws.py      rc=0          0.1s  기대=0  'git commit -m "docs: never run aws s3 rb"'
+OK sam deploy --help                  guard_aws.py      rc=0          0.1s  기대=0  'sam deploy --help'
+OK s3 sync 다운로드 + --delete            guard_aws.py      rc=0          0.1s  기대=0  'aws s3 sync s3://b ./local --delete --profile joblens-lab'
+OK grep 으로 문서 검색                      guard_bash.py     rc=0          0.1s  기대=0  "grep 'rm -rf' README.md"

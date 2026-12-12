@@ -1,0 +1,120 @@
+{
+  "recorded_at": "2026-12-12 10:24:22",
+  "purpose": "6일차 훅 ON/OFF 대조 실험 전 gstack 전역 훅 기준 상태 (복원용 근거)",
+  "total_global_hooks": 19,
+  "events": {
+    "SessionStart": [
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": null,
+        "n": 1
+      },
+      {
+        "matcher": null,
+        "n": 1
+      },
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ],
+    "StopFailure": [
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ],
+    "TeammateIdle": [
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "n": 1
+      },
+      {
+        "matcher": "*",
+        "n": 1
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "n": 1
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "n": 1
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "n": 1
+      }
+    ],
+    "PostCompact": [
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ],
+    "Elicitation": [
+      {
+        "matcher": "*",
+        "n": 1
+      }
+    ],
+    "ElicitationResult": [
+      {
+        "matcher": "*",
+        "n": 1
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "matcher": null,
+        "n": 1
+      }
+    ]
+  },
+  "toggles": {
+    "destructive_guard": "gstack-config set destructive_guard off|on",
+    "skill_contracts": "gstack-config set skill_contracts off|on"
+  },
+  "note": "명령 문자열은 기록하지 않는다(경로·사용자명 포함). 복원은 위 토글 또는 gstack setup 재실행."
+}

@@ -1,0 +1,38 @@
+# 비밀값·로컬 설정
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.claude/logs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# SAM / 빌드
+.aws-sam/
+samconfig.toml.bak
+node_modules/
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+
+# 배포 시 생성되는 환경별 설정
+web/config.json
+
+# 로컬 실행 데이터
+data/
+
+# gstack QA 작업 폴더
+.gstack/
+
+# 교재 복사본 (공개 저장소에 올리지 않는다)
+Day7-Hooks.md
+Day8-Skills.md
+
+# 파이프라인 산출물 (Actions 가 만들고 data 브랜치·Pages 로 간다)
+_site/
+state/
+out/

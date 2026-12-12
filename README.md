@@ -1,0 +1,60 @@
+# JobLens
+
+클라우드·AI **신입/인턴 공개 채용공고**(Greenhouse)를 하루 1회 모아, LLM(Gemini 무료 API)이 **한국어 3줄**로 요약하고, 정적 웹페이지(GitHub Pages)와 일일 GitHub Issue 로 알려 주는 서비스입니다.
+
+이 프로젝트의 핵심은 서비스 자체보다 **AI 코딩 에이전트(Claude Code)로 안전하게 개발·배포하는 체계**입니다 — 위험 명령을 막는 Hooks, 반복 절차를 담은 Skills, 기획→검토→QA→리뷰 증거.
+
+> 상태: 코드·테스트·워크플로 작성 완료. **GitHub Actions 첫 실행과 실제 Gemini 요약 품질 측정은 아직 하지 않았습니다.** 측정하지 않은 수치는 쓰지 않습니다 (`PRD_ver3.md` 의 `[측정값]` 참고).
+
+## 동작
+
+```
+Actions(하루 1회) ─▶ Greenhouse 공개 API ─▶ 신입/인턴 필터 ─▶ Gemini 요약(하루 50건 상한)
+                                              ├─▶ GitHub Pages (data/jobs.json + 브라우저 필터)
+                                              └─▶ GitHub Issue (새 공고 요약)
+```
+
+- 공고 **본문은 저장·게시하지 않습니다.** 요약·태그·메타·원문 링크만 공개합니다.
+- mock 요약은 게시되지 않고, 요약된 공고가 없거나 키 오류면 배포하지 않습니다.
+- 요약은 AI 가 만든 참고용입니다. 지원 전에 원문 링크에서 조건을 확인하세요.
+
+## 빠른 시작
+
+```
+python -m unittest discover -s tests -p "test_*.py"             # 테스트
+python scripts/local.py collect stripe --provider mock --limit 10   # 로컬 시험 (mock: 개발용, 게시 불가)
+python scripts/local.py serve                                     # http://127.0.0.1:8000
+```
+
+실제 요약은 `--provider gemini` 와 터미널 환경변수 `GEMINI_API_KEY` 가 필요합니다. **키를 코드·채팅·파일에 쓰지 마세요.**
+배포 설정은 [docs/deploy-pages.md](docs/deploy-pages.md), 결정 배경은 [ADR 0001](docs/decisions/0001-deployment-github-pages-actions.md).
+
+## 구성
+
+| 경로 | 내용 |
+|---|---|
+| `src/joblens/` | 수집·요약·상태·정적 내보내기 코어 (AWS Lambda 와 공유) |
+| `scripts/` | `pipeline.py`(Actions 용), `local.py`(로컬), `eval_summaries.py`(품질 평가) |
+| `web/` | 단일 HTML + `filter.js` (정적 모드 / API 모드) |
+| `.github/workflows/` | `ci.yml`(테스트), `pipeline.yml`(수집·요약·배포·알림) |
+| `.claude/hooks/` | 안전 가드레일 7종 (fail-closed) |
+| `.claude/skills/` | `deploy`, `rollback`, `deploy-aws`, `rollback-aws`, `draft-release-notes`, `eval-summaries` |
+| `template.yaml` | AWS(SAM) 보조 배포 템플릿 |
+| `docs/` | 아키텍처, 배포, 보안, 결정 기록, QA·리뷰 증거 |
+
+## 안전 체계 (요약)
+
+- **Hooks:** 위험 AWS·셸·`gh` 명령 차단, 코드·프롬프트 속 비밀값 차단, 테스트 실패 시 종료 불가. 우회 가능성과 보강은 [docs/security.md](docs/security.md).
+- **Skills:** 배포·복구는 사용자가 직접 호출할 때만, 승인 단계를 거칩니다. [docs/skills.md](docs/skills.md).
+- **리뷰 증거:** gstack `/qa`·`/review` 결과와 수정/보류/거절 기록은 `docs/evidence/`.
+
+## 알려진 한계
+
+- Gemini 무료 티어의 한도·모델명은 바뀔 수 있고 이 저장소는 실제 한도를 아직 측정하지 않았습니다.
+- 무료 티어 입력은 Google 제품 개선에 쓰일 수 있어 공개 채용공고만 보냅니다.
+- 공개 저장소는 60일간 활동이 없으면 스케줄 워크플로가 자동 중지됩니다.
+- Actions 워크플로는 정적 테스트만 통과했고 GitHub 에서 실행해 본 적이 없습니다.
+
+## 라이선스·출처
+
+채용공고 데이터는 각 기업의 공개 Greenhouse 보드 API 에서 가져오며 원문 링크를 병기합니다. 교재 복사본(`Day7-Hooks.md`, `Day8-Skills.md`)은 저장소에 포함하지 않습니다.

@@ -1,0 +1,4 @@
+# Greenhouse 공개 보드 이름 (한 줄에 하나, # 은 주석)
+# 보드 이름은 https://boards.greenhouse.io/<이름> 의 <이름>
+stripe
+databricks

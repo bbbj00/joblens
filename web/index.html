@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobLens</title>
+<meta name="description" content="클라우드/AI 신입·인턴 채용공고를 AI가 요약해 보여 줍니다.">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1b1f24; --muted: #5b6573; --line: #dfe3e8;
+    --accent: #2457d6; --accent-soft: #e8eefc; --warn-bg: #fff6e0; --warn-text: #6b4b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151a; --card: #1b2027; --text: #e8ebef; --muted: #9aa5b3; --line: #2b323b;
+      --accent: #7aa2ff; --accent-soft: #212c47; --warn-bg: #3a2f12; --warn-text: #f1d58a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 64px; }
+  header h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); }
+  .notice { margin: 16px 0; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg);
+    color: var(--warn-text); font-size: 0.9rem; }
+  .controls { display: grid; gap: 10px; margin: 16px 0 8px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .controls { grid-template-columns: 1fr 180px; } }
+  input[type="search"], select { width: 100%; padding: 10px 12px; font: inherit; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+  .chip { padding: 5px 12px; font: inherit; font-size: 0.85rem; color: var(--text); cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .count { color: var(--muted); font-size: 0.9rem; margin: 12px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 2px; font-size: 1.05rem; line-height: 1.35; }
+  .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 8px; }
+  .card ul { margin: 8px 0; padding-left: 1.2em; }
+  .card li { margin: 2px 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .tag { font-size: 0.78rem; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+  .ai { font-size: 0.72rem; border: 1px solid var(--line); color: var(--muted); border-radius: 4px;
+    padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+  .go { display: inline-block; margin-top: 4px; color: var(--accent); font-weight: 600; text-decoration: none; }
+  .go:hover { text-decoration: underline; }
+  .state { text-align: center; color: var(--muted); padding: 40px 0; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>JobLens</h1>
+    <p>클라우드·AI 신입/인턴 공고를 AI가 3줄로 요약해 드립니다.</p>
+  </header>
+
+  <div class="notice" role="note">AI가 요약한 내용이라 틀릴 수 있습니다. 지원 전에 반드시 원문 링크에서 조건을 확인하세요.</div>
+
+  <div class="controls">
+    <input id="q" type="search" placeholder="회사, 직무, 기술 검색" aria-label="검색">
+    <select id="level" aria-label="경력 수준">
+      <option value="">모든 수준</option>
+      <option value="intern">인턴</option>
+      <option value="new_grad">신입</option>
+      <option value="junior">주니어</option>
+    </select>
+  </div>
+  <div id="chips" class="chips" aria-label="태그 필터"></div>
+  <div id="count" class="count" aria-live="polite"></div>
+  <div id="updated" class="count"></div>
+  <main id="list"></main>
+
+  <footer>공개 채용 API(Greenhouse)의 데이터를 사용합니다. 요약은 참고용입니다.</footer>
+</div>
+
+<script src="filter.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { api: "", tag: "", q: "", level: "", mode: "api", all: [] };
+  let timer = null;
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;   // textContent 만 사용: 외부 데이터가 HTML 로 해석되지 않는다
+    return n;
+  }
+
+  function safeUrl(u) {
+    try { const x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : "#"; }
+    catch { return "#"; }
+  }
+
+  function setMessage(text) {
+    const box = el("div", "state", text);
+    $("list").replaceChildren(box);
+    $("count").textContent = "";
+  }
+
+  function card(j) {
+    const c = el("article", "card");
+    const h = el("h2", "", j.title);
+    h.appendChild(el("span", "ai", j.llm_provider === "mock" ? "샘플(개발용)" : "AI 요약"));
+    c.appendChild(h);
+    c.appendChild(el("div", "meta", [j.company, j.location].filter(Boolean).join(" · ")));
+    const ul = el("ul");
+    (j.summary || []).forEach((s) => ul.appendChild(el("li", "", s)));
+    c.appendChild(ul);
+    if ((j.tags || []).length) {
+      const t = el("div", "tags");
+      j.tags.forEach((x) => t.appendChild(el("span", "tag", x)));
+      c.appendChild(t);
+    }
+    const a = el("a", "go", "원문 보기 →");
+    a.href = safeUrl(j.url);
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    c.appendChild(a);
+    return c;
+  }
+
+  async function getJson(path) {
+    const r = await fetch(state.api + path);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
+
+  async function load() {
+    const p = new URLSearchParams({ limit: "100" });
+    if (state.tag) p.set("tag", state.tag);
+    if (state.q) p.set("q", state.q);
+    if (state.level) p.set("level", state.level);
+    try {
+      let data;
+      if (state.mode === "static") {
+        const list = window.JobLensFilter.filterJobs(state.all, Object.fromEntries(p));
+        data = { count: list.length, jobs: list.slice(0, 100) };
+      } else {
+        data = await getJson("/jobs?" + p);
+      }
+      if (!data.jobs.length) { setMessage("조건에 맞는 공고가 없습니다."); return; }
+      $("list").replaceChildren(...data.jobs.map(card));
+      $("count").textContent = `${data.count}건` + (data.count > data.jobs.length ? ` 중 ${data.jobs.length}건 표시` : "");
+    } catch (e) {
+      setMessage("공고를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+
+  async function loadTags() {
+    try {
+      const { tags } = state.mode === "static"
+        ? { tags: window.JobLensFilter.topTags(state.all, 30) }
+        : await getJson("/tags");
+      const box = $("chips");
+      box.replaceChildren(...tags.slice(0, 14).map(({ tag, count }) => {
+        const b = el("button", "chip", `${tag} ${count}`);
+        b.type = "button";
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", () => {
+          state.tag = state.tag === tag ? "" : tag;
+          box.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", "false"));
+          if (state.tag) b.setAttribute("aria-pressed", "true");
+          load();
+        });
+        return b;
+      }));
+    } catch { /* 태그가 없어도 목록은 동작한다 */ }
+  }
+
+  $("q").addEventListener("input", (e) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { state.q = e.target.value.trim(); load(); }, 250);
+  });
+  $("level").addEventListener("change", (e) => { state.level = e.target.value; load(); });
+
+  (async () => {
+    setMessage("불러오는 중…");
+    try {
+      const cfg = await (await fetch("config.json", { cache: "no-store" })).json();
+      state.api = String(cfg.apiBase || "").replace(/\/$/, "");
+      if (cfg.mode === "static") {
+        state.mode = "static";
+        const r = await fetch(String(cfg.dataUrl || "data/jobs.json"), { cache: "no-cache" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const data = await r.json();
+        state.all = Array.isArray(data.jobs) ? data.jobs : [];
+        const when = String(data.generated_at || "").replace("T", " ").replace("Z", " UTC");
+        $("updated").textContent = when ? `마지막 갱신: ${when}` : "";
+        if (data.mock) $("updated").textContent += " · 개발용 샘플 데이터입니다 (실제 요약이 아님)";
+      }
+    } catch { setMessage("데이터를 읽지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
+    await Promise.all([load(), loadTags()]);
+  })();
+})();
+</script>
+</body>
+</html>

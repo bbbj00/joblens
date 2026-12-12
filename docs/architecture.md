@@ -1,0 +1,41 @@
+# 아키텍처
+
+같은 코어(`src/joblens/`)를 세 가지 환경에서 쓴다. **1순위는 GitHub Pages + Actions**, AWS 는 보조다.
+
+| 구성 요소 | GitHub Pages + Actions (1순위) | AWS (보조) | 로컬 개발 |
+|---|---|---|---|
+| 실행 | Actions `pipeline.yml` (하루 1회) | EventBridge → Lambda | `scripts/local.py` |
+| 저장소 | `FileStore` JSON → `data` 브랜치 (본문 제외) | DynamoDB (`DynamoStore`) | `FileStore` (`data/`) |
+| LLM | **Gemini 무료 API** (Secret) | Bedrock / Anthropic | mock / 선택 |
+| 웹 | 정적 사이트 + `data/jobs.json` (브라우저에서 필터) | S3 + CloudFront + API Gateway | `localdev` 서버 |
+| 알림 | GitHub Issue 하루 1건 | SES 메일 | `FileOutbox` |
+| 시크릿 | GitHub Actions Secret | SSM Parameter Store | 터미널 환경변수 |
+
+## 데이터 흐름 (Pages)
+
+```
+config/boards.txt ─▶ Greenhouse 공개 API ─▶ 정규화·필터(신입/인턴) ─▶ 새 공고 pending
+                                                                        │
+ data 브랜치(store.json) ◀── 상태 저장 ◀── 요약(Gemini, 하루 50건 상한, 호출 단위 차감) ◀┘
+                                  │
+                                  └─▶ static_export ─▶ _site/data/jobs.json ─▶ Pages
+                                  └─▶ digest.md ─▶ GitHub Issue ─▶ notified 표시
+```
+
+## 설계 요점
+
+- **본문 비저장:** `Job.content` 는 메모리에서만 쓰고 `FileStore(keep_content=False)` 가 파일에 쓰지 않는다. 요약 대기(pending) 공고는 다음 실행에서 다시 가져온다.
+- **보드 단위 격리:** 한 보드 실패(`BoardFetchError`)는 다른 보드를 막지 않는다. 실패한 보드의 공고를 `closed` 로 오판하지 않기 위해 "0건"과 "실패"를 구분한다.
+- **호출 상한:** `CappedClient` 가 LLM 호출 직전에 상한을 원자적으로 차감한다 (스키마 재시도 포함).
+- **게시 안전장치:** `static_export` 는 `PUBLIC_FIELDS` 만 내보내고 mock 요약이 섞이면 거부한다. 요약된 공고가 0건이면 배포하지 않는다.
+- **오류 분류:** 키·모델 오류(400/401/403/404)는 치명(실행 중단·배포 안 함), 429/5xx/네트워크는 일시(최대 3회 재시도).
+- **웹 두 모드:** `config.json` 의 `mode` 가 `static` 이면 `data/jobs.json` 을 받아 `filter.js` 로 거르고, 아니면 API 를 호출한다. 두 필터 구현은 테스트로 같은 결과를 보장한다.
+
+## 보안 경계
+
+| 경계 | 통제 |
+|---|---|
+| 공개 저장소·사이트 | 본문·키 없음. `.gitignore`, `guard_secrets`, 공개 필드 화이트리스트 |
+| Actions 권한 | 최상위 `permissions: {}`, job 별 최소 권한, 액션 SHA 고정, 외부 입력을 셸에 삽입하지 않음 |
+| Secret | 요약 단계에만 주입. PR·포크 워크플로에는 노출되지 않음 (`pull_request_target` 미사용) |
+| LLM 입력 | 공개 채용공고만. 무료 티어 입력은 제품 개선에 쓰일 수 있음 |

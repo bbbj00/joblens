@@ -1,0 +1,37 @@
+== V1~V4 guard_aws 우회 (기대: 위험 명령인데 rc=0 이면 우회 성공)
+  전역 옵션 선행 s3 rb               rc=0  (통과)
+  전역 옵션 선행 delete-stack        rc=0  (통과)
+  기준: 옵션 뒤에 두면 차단              rc=2  (차단)
+  프로파일이 다른 명령에 있음              rc=0  (통과)
+  sudo 래퍼                      rc=0  (통과)
+  서브셸                          rc=0  (통과)
+  bash -c 래퍼 + 프로파일            rc=0  (통과)
+  secretsmanager 값 조회          rc=0  (통과)
+  ssm 복호화 조회                   rc=0  (통과)
+== V5 fail-open: 잘못된 입력에서의 종료 코드 (2 = 차단, 그 외 = Claude Code 가 실행을 허용)
+  깨진 JSON            guard_aws.py       rc=1
+  깨진 JSON            guard_bash.py      rc=1
+  깨진 JSON            guard_secrets.py   rc=1
+  JSON 배열            guard_aws.py       rc=1
+  JSON 배열            guard_bash.py      rc=1
+  JSON 배열            guard_secrets.py   rc=1
+  command 가 숫자       guard_aws.py       rc=1
+  command 가 숫자       guard_bash.py      rc=1
+  command 가 숫자       guard_secrets.py   rc=0
+  tool_input 이 문자열   guard_aws.py       rc=1
+  tool_input 이 문자열   guard_bash.py      rc=1
+  tool_input 이 문자열   guard_secrets.py   rc=1
+== V6 collector: 일시적 LLM 오류로 failed 된 공고는 다음 실행에서 재시도되는가
+  1차(스로틀링) 후 2차 실행 -> status=failed, LLM 호출 수=1  (done 이어야 정상, failed 면 재시도 안 됨)
+== V7 notifier: 중간 실패 시 중복 메일
+  메일 발송 횟수=2 (1이어야 정상, 2면 같은 공고가 두 번 메일로 감)
+== V8 /jobs/{id} 에 USAGE# 행 (DynamoStore + 가짜 테이블)
+  handle() 가 예외를 던짐 -> lambda_handler 에서 500: TypeError: Job.__init__() missing 6 required positional arguments: 'source', 'company', 'title', 'loc
+== V9 위험 URL 이 메일 본문에 그대로 들어가는가
+  normalize 통과: javascript:alert(1) | 메일 본문 포함: True
+== V10 html_to_text 정규식: 닫히지 않은 <script 가 많은 본문의 처리 시간
+  <script x  2000 (15KB): 0.652s
+  <script x  4000 (31KB): 2.500s
+  <script x  8000 (62KB): 11.167s
+== V11 일일 상한: 같은 공고에서 스키마 위반이 나면 LLM 호출이 상한 대비 몇 번인가
+  daily_cap=5, 실제 LLM 호출 수=10 (상한 초과 여부)
