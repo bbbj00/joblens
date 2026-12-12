@@ -6,73 +6,157 @@
 <title>JobLens</title>
 <meta name="description" content="클라우드/AI 신입·인턴 채용공고를 AI가 요약해 보여 줍니다.">
 <style>
+  /* 외부 CSS·CDN 없이 직접 작성한 스타일. 카드, 배지, 필터, 빈 상태 구성은 HyperUI(MIT)의 패턴을 참고했다. */
   :root {
-    --bg: #f6f7f9; --card: #ffffff; --text: #1b1f24; --muted: #5b6573; --line: #dfe3e8;
-    --accent: #2457d6; --accent-soft: #e8eefc; --warn-bg: #fff6e0; --warn-text: #6b4b00;
+    --bg: #f5f6f8; --card: #ffffff; --text: #16191d; --muted: #5a6472; --line: #dde1e7;
+    --accent: #1f4fd1; --accent-soft: #e8eefc; --accent-text: #ffffff;
+    --warn-bg: #fff6e0; --warn-text: #6b4b00; --warn-line: #f0dca6;
+    --intern: #0b6b57; --intern-bg: #dcf1ea;
+    --newgrad: #1f4fd1; --newgrad-bg: #e8eefc;
+    --junior: #8a4b0f; --junior-bg: #f8eada;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #12151a; --card: #1b2027; --text: #e8ebef; --muted: #9aa5b3; --line: #2b323b;
-      --accent: #7aa2ff; --accent-soft: #212c47; --warn-bg: #3a2f12; --warn-text: #f1d58a;
+      --bg: #111418; --card: #1a1f26; --text: #e8ebef; --muted: #98a3b1; --line: #2a313a;
+      --accent: #7aa2ff; --accent-soft: #212c47; --accent-text: #0e1420;
+      --warn-bg: #3a2f12; --warn-text: #f1d58a; --warn-line: #55441a;
+      --intern: #6fd6bd; --intern-bg: #153329;
+      --newgrad: #7aa2ff; --newgrad-bg: #212c47;
+      --junior: #efb97a; --junior-bg: #3a2a16;
+      --shadow: none;
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 64px; }
-  header h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -0.02em; }
-  header p { margin: 0; color: var(--muted); }
-  .notice { margin: 16px 0; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg);
-    color: var(--warn-text); font-size: 0.9rem; }
-  .controls { display: grid; gap: 10px; margin: 16px 0 8px; grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .controls { grid-template-columns: 1fr 180px; } }
-  input[type="search"], select { width: 100%; padding: 10px 12px; font: inherit; color: var(--text);
-    background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* 상단 영역 */
+  .top { padding: 28px 0 8px; }
+  .top h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; line-height: 1.2; }
+  .top p { margin: 6px 0 0; color: var(--muted); max-width: 60ch; }
+  .notice { margin: 16px 0 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--warn-line);
+    background: var(--warn-bg); color: var(--warn-text); font-size: .9rem; }
+
+  /* 검색·필터 막대 */
+  .bar { position: sticky; top: 0; z-index: 5; margin: 16px -16px 0; padding: 12px 16px;
+    background: var(--bg); border-bottom: 1px solid var(--line); }
+  .controls { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .controls { grid-template-columns: 1fr 190px; } }
+  .field { position: relative; }
+  .field svg { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; margin-top: -9px;
+    stroke: var(--muted); fill: none; stroke-width: 2; pointer-events: none; }
+  input[type="search"], select { width: 100%; height: 44px; font: inherit; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+  input[type="search"] { padding: 0 12px 0 38px; }
+  select { padding: 0 12px; }
   input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 2px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
-  .chip { padding: 5px 12px; font: inherit; font-size: 0.85rem; color: var(--text); cursor: pointer;
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { padding: 5px 12px; font: inherit; font-size: .85rem; color: var(--text); cursor: pointer;
     background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
-  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  .count { color: var(--muted); font-size: 0.9rem; margin: 12px 0; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 16px; margin-bottom: 12px; }
-  .card h2 { margin: 0 0 2px; font-size: 1.05rem; line-height: 1.35; }
-  .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 8px; }
-  .card ul { margin: 8px 0; padding-left: 1.2em; }
-  .card li { margin: 2px 0; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  .tag { font-size: 0.78rem; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
-  .ai { font-size: 0.72rem; border: 1px solid var(--line); color: var(--muted); border-radius: 4px;
-    padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
-  .go { display: inline-block; margin-top: 4px; color: var(--accent); font-weight: 600; text-decoration: none; }
-  .go:hover { text-decoration: underline; }
-  .state { text-align: center; color: var(--muted); padding: 40px 0; }
-  footer { margin-top: 32px; color: var(--muted); font-size: 0.85rem; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .chip .n { color: var(--muted); font-weight: 400; margin-left: 4px; }
+
+  /* 결과 요약줄 */
+  .status { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; margin: 16px 0 12px;
+    color: var(--muted); font-size: .9rem; }
+  .status strong { color: var(--text); font-size: 1rem; }
+
+  /* 공고 카드 */
+  .list { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .list { grid-template-columns: 1fr 1fr; } }
+  .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+  .card-head { display: flex; gap: 12px; align-items: flex-start; }
+  .logo { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 1.05rem; }
+  .card-title { min-width: 0; flex: 1; }
+  .card h2 { margin: 0; font-size: 1.02rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: .86rem; overflow-wrap: anywhere; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+  .badge.intern { background: var(--intern-bg); color: var(--intern); }
+  .badge.new_grad { background: var(--newgrad-bg); color: var(--newgrad); }
+  .badge.junior { background: var(--junior-bg); color: var(--junior); }
+  .badge.ai { background: transparent; border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+  .card ul { margin: 0; padding-left: 1.15em; font-size: .93rem; }
+  .card li { margin: 3px 0; overflow-wrap: anywhere; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: .76rem; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+  .go { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 8px; background: var(--accent); color: var(--accent-text);
+    font-size: .9rem; font-weight: 600; text-decoration: none; }
+  .go:hover { filter: brightness(1.1); }
+
+  /* 움직임: 짧고(0.2초 안팎) 정보 읽기를 방해하지 않는 것만 사용한다 */
+  .card, .chip, .go, .tag, .empty button, input[type="search"], select {
+    transition: transform .2s ease, border-color .2s ease, background-color .2s ease,
+      color .2s ease, box-shadow .2s ease, filter .2s ease; }
+  .card { animation: rise .35s ease both; animation-delay: calc(var(--i, 0) * 45ms); }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(16, 24, 40, .10); }
+  .chip:active, .go:active { transform: scale(.97); }
+  .go .arrow { display: inline-block; transition: transform .2s ease; }
+  .go:hover .arrow { transform: translateX(4px); }
+  input[type="search"]:focus, select:focus { border-color: var(--accent); }
+  .empty { animation: fade .3s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-color-scheme: dark) { .card:hover { box-shadow: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .empty { animation: none; }
+    .card, .chip, .go, .tag, .go .arrow, .empty button, input[type="search"], select { transition: none; }
+    .card:hover, .go:hover .arrow { transform: none; }
+  }
+
+  /* 로딩·빈 상태 */
+  .skeleton { height: 210px; border-radius: 14px; border: 1px solid var(--line);
+    background: linear-gradient(90deg, var(--card) 25%, var(--accent-soft) 50%, var(--card) 75%);
+    background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+  .empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; border: 1px dashed var(--line);
+    border-radius: 14px; color: var(--muted); }
+  .empty svg { width: 40px; height: 40px; stroke: var(--muted); fill: none; stroke-width: 1.6; margin-bottom: 8px; }
+  .empty strong { display: block; color: var(--text); font-size: 1.05rem; margin-bottom: 4px; }
+  .empty button { margin-top: 14px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer;
+    color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; }
+
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <header class="top">
     <h1>JobLens</h1>
     <p>클라우드·AI 신입/인턴 공고를 AI가 3줄로 요약해 드립니다.</p>
+    <div class="notice" role="note">AI가 요약한 내용이라 틀릴 수 있습니다. 지원 전에 반드시 원문 링크에서 조건을 확인하세요.</div>
   </header>
 
-  <div class="notice" role="note">AI가 요약한 내용이라 틀릴 수 있습니다. 지원 전에 반드시 원문 링크에서 조건을 확인하세요.</div>
-
-  <div class="controls">
-    <input id="q" type="search" placeholder="회사, 직무, 기술 검색" aria-label="검색">
-    <select id="level" aria-label="경력 수준">
-      <option value="">모든 수준</option>
-      <option value="intern">인턴</option>
-      <option value="new_grad">신입</option>
-      <option value="junior">주니어</option>
-    </select>
+  <div class="bar">
+    <div class="controls">
+      <div class="field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="회사, 직무, 기술 검색" aria-label="검색">
+      </div>
+      <select id="level" aria-label="경력 수준">
+        <option value="">모든 수준</option>
+        <option value="intern">인턴</option>
+        <option value="new_grad">신입</option>
+        <option value="junior">주니어</option>
+      </select>
+    </div>
+    <div id="chips" class="chips" aria-label="태그 필터"></div>
   </div>
-  <div id="chips" class="chips" aria-label="태그 필터"></div>
-  <div id="count" class="count" aria-live="polite"></div>
-  <div id="updated" class="count"></div>
-  <main id="list"></main>
+
+  <div class="status">
+    <span id="count" aria-live="polite"></span>
+    <span id="updated"></span>
+  </div>
+  <main id="list" class="list"></main>
 
   <footer>공개 채용 API(Greenhouse)의 데이터를 사용합니다. 요약은 참고용입니다.</footer>
 </div>
@@ -82,6 +166,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const state = { api: "", tag: "", q: "", level: "", mode: "api", all: [] };
+  const LEVELS = { intern: "인턴", new_grad: "신입", junior: "주니어" };
+  const SVG_NS = "http://www.w3.org/2000/svg";
   let timer = null;
 
   function el(tag, cls, text) {
@@ -91,32 +177,79 @@
     return n;
   }
 
+  function searchIcon() {
+    const s = document.createElementNS(SVG_NS, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("aria-hidden", "true");
+    const c = document.createElementNS(SVG_NS, "circle");
+    c.setAttribute("cx", "11"); c.setAttribute("cy", "11"); c.setAttribute("r", "7");
+    const p = document.createElementNS(SVG_NS, "path");
+    p.setAttribute("d", "M20 20l-3.5-3.5");
+    s.append(c, p);
+    return s;
+  }
+
   function safeUrl(u) {
     try { const x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : "#"; }
     catch { return "#"; }
   }
 
-  function setMessage(text) {
-    const box = el("div", "state", text);
+  function showLoading() {
+    $("list").replaceChildren(...[0, 1, 2, 3].map(() => el("div", "skeleton")));
+    $("count").textContent = "불러오는 중…";
+  }
+
+  function showMessage(title, detail, onReset) {
+    const box = el("div", "empty");
+    box.appendChild(searchIcon());
+    box.appendChild(el("strong", "", title));
+    box.appendChild(el("span", "", detail));
+    if (onReset) {
+      const b = el("button", "", "필터 모두 지우기");
+      b.type = "button";
+      b.addEventListener("click", onReset);
+      box.appendChild(document.createElement("br"));
+      box.appendChild(b);
+    }
     $("list").replaceChildren(box);
     $("count").textContent = "";
   }
 
+  function resetFilters() {
+    state.tag = ""; state.q = ""; state.level = "";
+    $("q").value = ""; $("level").value = "";
+    $("chips").querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    load();
+  }
+
   function card(j) {
     const c = el("article", "card");
-    const h = el("h2", "", j.title);
-    h.appendChild(el("span", "ai", j.llm_provider === "mock" ? "샘플(개발용)" : "AI 요약"));
-    c.appendChild(h);
-    c.appendChild(el("div", "meta", [j.company, j.location].filter(Boolean).join(" · ")));
+
+    const head = el("div", "card-head");
+    head.appendChild(el("div", "logo", (j.company || "?").trim().charAt(0).toUpperCase()));
+    const titleBox = el("div", "card-title");
+    titleBox.appendChild(el("h2", "", j.title));
+    titleBox.appendChild(el("div", "meta", [j.company, j.location].filter(Boolean).join(" · ")));
+    head.appendChild(titleBox);
+    c.appendChild(head);
+
+    const badges = el("div", "badges");
+    if (LEVELS[j.experience_level]) badges.appendChild(el("span", "badge " + j.experience_level, LEVELS[j.experience_level]));
+    badges.appendChild(el("span", "badge ai", j.llm_provider === "mock" ? "샘플(개발용)" : "AI 요약"));
+    c.appendChild(badges);
+
     const ul = el("ul");
     (j.summary || []).forEach((s) => ul.appendChild(el("li", "", s)));
     c.appendChild(ul);
+
     if ((j.tags || []).length) {
       const t = el("div", "tags");
       j.tags.forEach((x) => t.appendChild(el("span", "tag", x)));
       c.appendChild(t);
     }
-    const a = el("a", "go", "원문 보기 →");
+
+    const a = el("a", "go", "원문 보기");
+    a.appendChild(el("span", "arrow", "→"));
     a.href = safeUrl(j.url);
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -135,6 +268,7 @@
     if (state.tag) p.set("tag", state.tag);
     if (state.q) p.set("q", state.q);
     if (state.level) p.set("level", state.level);
+    const filtered = Boolean(state.tag || state.q || state.level);
     try {
       let data;
       if (state.mode === "static") {
@@ -143,11 +277,17 @@
       } else {
         data = await getJson("/jobs?" + p);
       }
-      if (!data.jobs.length) { setMessage("조건에 맞는 공고가 없습니다."); return; }
-      $("list").replaceChildren(...data.jobs.map(card));
+      if (!data.jobs.length) {
+        showMessage("조건에 맞는 공고가 없습니다", filtered ? "검색어나 필터를 바꿔 보세요." : "아직 수집된 공고가 없습니다.",
+          filtered ? resetFilters : null);
+        return;
+      }
+      const cards = data.jobs.map(card);
+      cards.forEach((c, i) => c.style.setProperty("--i", String(Math.min(i, 8))));  // 등장 지연은 8번째 카드에서 멈춘다
+      $("list").replaceChildren(...cards);
       $("count").textContent = `${data.count}건` + (data.count > data.jobs.length ? ` 중 ${data.jobs.length}건 표시` : "");
     } catch (e) {
-      setMessage("공고를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      showMessage("공고를 불러오지 못했습니다", "잠시 후 다시 시도해 주세요.", null);
     }
   }
 
@@ -158,7 +298,8 @@
         : await getJson("/tags");
       const box = $("chips");
       box.replaceChildren(...tags.slice(0, 14).map(({ tag, count }) => {
-        const b = el("button", "chip", `${tag} ${count}`);
+        const b = el("button", "chip", tag);
+        b.appendChild(el("span", "n", String(count)));
         b.type = "button";
         b.setAttribute("aria-pressed", "false");
         b.addEventListener("click", () => {
@@ -179,7 +320,7 @@
   $("level").addEventListener("change", (e) => { state.level = e.target.value; load(); });
 
   (async () => {
-    setMessage("불러오는 중…");
+    showLoading();
     try {
       const cfg = await (await fetch("config.json", { cache: "no-store" })).json();
       state.api = String(cfg.apiBase || "").replace(/\/$/, "");
@@ -193,7 +334,7 @@
         $("updated").textContent = when ? `마지막 갱신: ${when}` : "";
         if (data.mock) $("updated").textContent += " · 개발용 샘플 데이터입니다 (실제 요약이 아님)";
       }
-    } catch { setMessage("데이터를 읽지 못했습니다. 잠시 후 다시 시도해 주세요."); return; }
+    } catch { showMessage("데이터를 읽지 못했습니다", "잠시 후 다시 시도해 주세요.", null); return; }
     await Promise.all([load(), loadTags()]);
   })();
 })();
