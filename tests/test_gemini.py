@@ -92,6 +92,24 @@ class GeminiClientTests(unittest.TestCase):
                 self.assertEqual(ctx.exception.fatal, code in FATAL_HTTP)
                 self.assertNotIn("test-key-123", str(ctx.exception))
 
+    def test_error_reason_is_included_but_key_is_masked(self):
+        import io
+
+        body = json.dumps(
+            {"error": {"status": "INVALID_ARGUMENT", "message": "API key not valid: test-key-123 retry"}}
+        ).encode()
+
+        def opener(req, timeout):
+            raise urllib.error.HTTPError(req.full_url, 400, "x", {}, io.BytesIO(body))
+
+        with self.assertRaises(LLMError) as ctx:
+            GeminiClient("test-key-123", opener=opener).complete("s", "u")
+        msg = str(ctx.exception)
+        self.assertIn("INVALID_ARGUMENT", msg)
+        self.assertIn("API key not valid", msg)
+        self.assertNotIn("test-key-123", msg)
+        self.assertTrue(ctx.exception.fatal)
+
     def test_rate_limit_is_transient_not_fatal(self):
         self.assertNotIn(429, FATAL_HTTP)
 

@@ -36,3 +36,6 @@ Day8-Skills.md
 _site/
 state/
 out/
+
+# 채점용 CSV 에는 원문 발췌(content_excerpt)가 들어 있다: 본문 비게시 원칙(ADR 0001)에 따라 커밋하지 않는다
+docs/evaluation/*.csv

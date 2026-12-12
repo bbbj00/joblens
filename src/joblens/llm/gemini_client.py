@@ -39,6 +39,16 @@ class GeminiClient(LLMClient):
             opener,
         )
 
+    def _reason(self, exc) -> str:
+        """오류 응답에서 상태·사유만 짧게 뽑는다 (원인 파악용). 키가 에코돼도 지운다."""
+        try:
+            err = json.loads(exc.read().decode("utf-8", "replace")).get("error") or {}
+            text = f"{err.get('status', '')} {err.get('message', '')}".strip()
+            text = text.replace(self._key, "***")[:160]
+            return f" ({text})" if text else ""
+        except Exception:
+            return ""
+
     def complete(self, system: str, user: str, max_tokens: int = 600) -> LLMResult:
         body = json.dumps(
             {
@@ -61,8 +71,8 @@ class GeminiClient(LLMClient):
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             raise LLMError(
-                f"Gemini HTTP {exc.code}", fatal=exc.code in FATAL_HTTP
-            ) from exc  # 본문·URL 은 노출하지 않는다
+                f"Gemini HTTP {exc.code}{self._reason(exc)}", fatal=exc.code in FATAL_HTTP
+            ) from exc  # URL 은 노출하지 않는다
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
             raise LLMError(f"Gemini 호출 실패: {type(exc).__name__}") from exc
 
