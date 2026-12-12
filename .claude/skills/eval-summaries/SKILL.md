@@ -8,7 +8,7 @@ allowed-tools: Bash(python scripts/eval_summaries.py *) Bash(python scripts/loca
 
 인자: `$ARGUMENTS` (예: `sample 5`, `report docs/evaluation/sample-2026-12-12.csv`)
 
-PRD 8.3 의 평가 방법을 도구로 만든 것이다. **발표·이력서에 쓰는 품질 수치는 이 절차로 측정한 값만 쓴다.**
+PRD 8.3 의 평가 방법을 도구로 만든 것이다. **README·이력서에 쓰는 품질 수치는 이 절차로 측정한 값만 쓴다.**
 
 ## 지켜야 할 원칙 (어기면 평가가 무효)
 

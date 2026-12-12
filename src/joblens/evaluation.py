@@ -190,7 +190,7 @@ def render_markdown(report: Dict[str, object], date: str) -> str:
     if not report["claimable"]:
         lines += [
             f"> **수치 주장을 하지 않습니다.** 채점이 {n}건이라 최소 기준({MIN_CLAIMABLE}건)에 못 미칩니다. "
-            "아래 값은 참고용이며 발표·이력서에 비율로 쓰면 안 됩니다.",
+            "아래 값은 참고용이며 README·이력서에 비율로 쓰면 안 됩니다.",
             "",
         ]
     lines += [
