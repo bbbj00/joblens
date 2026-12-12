@@ -1,6 +1,6 @@
 # JobLens 상태 (UserPromptSubmit 훅이 매 프롬프트에 주입)
-단계: 1순위 배포를 GitHub Pages + Actions 로 전환 (ADR 0001, PRD_ver3/PLAN_ver3). 코드·테스트·워크플로 작성 완료, 문서 갱신 중. Skills 6종(deploy/rollback=Pages, deploy-aws/rollback-aws=보조, draft-release-notes, eval-summaries)
-배포: 안 됨. GitHub 저장소 없음(로컬 git 만, 커밋 안 함). Actions 워크플로는 한 번도 실행되지 않음. AWS 는 보조(미연결)
-LLM: Gemini 무료 API 기본(Secret GEMINI_API_KEY, 키는 채팅 금지). 실제 요약 아직 없음 — mock 은 평가·게시 금지(파이프라인이 거부)
-데이터: 공고 본문 저장·게시 금지, 저장소는 공개 전제
-예산: 하루 LLM 50건 상한. 무료 티어 한도는 측정 전
+단계: GitHub Pages + Actions 로 배포됨 (https://bbbj00.github.io/joblens/). 429 대응(F13)·문장 절단 수정(F14)·프롬프트 v2·모델 고정(gemini-3.5-flash-lite) 구현, v2 16건 채점 완료(사실 오류 없음 16/16, v1 과 비교 불가). 다음: 새 모델 파이프라인 확인, 훅 ON/OFF 대조, 발표 자료
+배포: 완료(공개 저장소 bbbj00/joblens). 스케줄 자동 실행은 미확인. AWS 는 보조·유지 안 함(최신 코드로 미시험)
+LLM: Gemini 무료 API(Secret GEMINI_API_KEY, 키는 채팅 금지). 429 관찰(분당/일일 미확인)
+데이터: 공고 본문 저장·게시 금지, 저장소는 공개. 채점 CSV 는 본문 발췌가 있어 커밋 금지
+예산: 하루 LLM 50건 상한, 429 시 실행 중단·이월

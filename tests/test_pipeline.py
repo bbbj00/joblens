@@ -185,7 +185,7 @@ class CollectorRun(unittest.TestCase):
         self.assertEqual((s2["new"], s2["summarized"]), (0, 0))
         self.assertEqual(len(store.all()), 2)
         j = store.all()[0]
-        self.assertEqual((j.status, j.llm_provider, j.prompt_version), ("done", "fake", "v1"))
+        self.assertEqual((j.status, j.llm_provider, j.prompt_version), ("done", "fake", "v2"))
 
     def test_non_target_titles_are_skipped(self):
         store = InMemoryStore()

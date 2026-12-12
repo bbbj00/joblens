@@ -24,6 +24,7 @@ PRD 8.3 의 평가 방법을 도구로 만든 것이다. **발표·이력서에 
    없으면 사용자에게 안내만 한다: 키는 **사용자가 자신의 터미널 환경변수로** 설정하고
    `python scripts/local.py collect <보드> --provider gemini --limit 5` 를 실행한다 (Gemini 무료 키: Google AI Studio 에서 발급, 환경변수 `GEMINI_API_KEY`). 키는 묻지도, 출력하지도 않는다.
 2. `python scripts/eval_summaries.py sample --n <건수, 기본 5> --out docs/evaluation/sample-<날짜>.csv`
+   - 프롬프트 버전을 비교할 때는 **버전별로 따로** 뽑는다: `--prompt-version v2 --model gemini-3.5-flash-lite`. 버전이 섞인 채점 결과는 리포트가 경고한다.
 3. 사용자에게 안내한다: CSV 를 열어 각 행을 **원문 링크(`url`)와 비교하며** 채점한다.
    - `fact_error`: 요약에 원문에 없는 내용이 있으면 `1`, 없으면 `0`
    - `omission`: 지원 판단에 중요한 내용(직무, 자격, 근무지)이 빠졌으면 `1`, 아니면 `0`

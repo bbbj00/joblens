@@ -51,9 +51,28 @@ def evaluable(job) -> bool:
     )
 
 
-def select_sample(jobs: Iterable, n: int, seed: int = 1) -> List:
-    """실제 LLM 요약만 대상으로 재현 가능한 무작위 표본을 뽑는다."""
-    pool = sorted((j for j in jobs if evaluable(j)), key=lambda j: j.job_id)
+def select_sample(
+    jobs: Iterable, n: int, seed: int = 1, prompt_version: str = "", model: str = ""
+) -> List:
+    """실제 LLM 요약만 대상으로 재현 가능한 무작위 표본을 뽑는다.
+
+    prompt_version / model 을 주면 그 조합만 뽑는다 (v1 기준선과 v2 를 섞어 채점하지 않기 위해).
+    """
+    pool = sorted(
+        (
+            j
+            for j in jobs
+            if evaluable(j)
+            and (not prompt_version or j.prompt_version == prompt_version)
+            and (not model or j.llm_model == model)
+        ),
+        key=lambda j: j.job_id,
+    )
+    if not pool and (prompt_version or model):
+        raise EvaluationError(
+            f"조건에 맞는 실제 LLM 요약이 없습니다 (프롬프트 버전={prompt_version or '전체'}, 모델={model or '전체'}). "
+            "해당 버전으로 수집·요약한 뒤 다시 시도하세요."
+        )
     if not pool:
         raise EvaluationError(
             "평가할 실제 LLM 요약이 없습니다 (mock 은 제외됩니다). 키를 이 터미널의 환경변수로 설정한 뒤 "
@@ -162,6 +181,10 @@ def render_markdown(report: Dict[str, object], date: str) -> str:
     lines.append(
         f"- 평가한 모델: {', '.join(report['models']) or '없음'} / 프롬프트 버전: {', '.join(report['prompt_versions']) or '없음'}"
     )
+    if len(report["prompt_versions"]) > 1 or len(report["models"]) > 1:
+        lines.append(
+            "- **주의: 프롬프트 버전 또는 모델이 섞여 있습니다.** 아래 합산 수치는 버전 간 비교가 아닙니다. 버전별로 따로 채점하세요."
+        )
     lines.append("- 채점자: 프로젝트 소유자 본인 (LLM 이 대신 채점하지 않음)")
     lines.append("")
     if not report["claimable"]:

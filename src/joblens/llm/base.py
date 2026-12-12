@@ -7,12 +7,14 @@ class LLMError(Exception):
     """제공자 호출 실패.
 
     fatal=True  : 재시도해도 소용없는 설정·권한 오류(잘못된 키/모델, 접근 거부). 실행 전체를 중단하고 알린다.
-    fatal=False : 일시적 오류(스로틀링, 5xx, 네트워크). 공고는 pending 으로 남아 다음 실행에서 재시도된다.
+    fatal=False : 일시적 오류(5xx, 네트워크). 공고는 pending 으로 남아 다음 실행에서 재시도된다.
+    rate_limited=True : 한도 초과(429). 공고의 문제가 아니므로 시도 횟수에 넣지 않고, 이번 실행의 요약을 멈춘다.
     """
 
-    def __init__(self, message, fatal=False):
+    def __init__(self, message, fatal=False, rate_limited=False):
         super().__init__(message)
         self.fatal = fatal
+        self.rate_limited = rate_limited
 
 
 @dataclass

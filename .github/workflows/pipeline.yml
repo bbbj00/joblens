@@ -51,6 +51,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LLM_PROVIDER: gemini
+          GEMINI_MODEL: gemini-3.5-flash-lite # 고정 모델명 (별칭 -latest 는 시점 간 비교 불가). 공식 문서의 Stable 모델 코드
           DAILY_LLM_CAP: "50"
         run: python scripts/pipeline.py run
 

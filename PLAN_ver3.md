@@ -10,9 +10,9 @@
 | 코어 코드 (수집·요약·상태·정적 내보내기·파이프라인 스크립트·웹) | 완료, 로컬 테스트 통과 |
 | Hooks 7종 (fail-closed, `gh` 규칙·Google/GitHub 키 패턴 추가) | 완료, 우회·오탐 보강 완료 |
 | Skills | `deploy`·`rollback`(Pages), `deploy-aws`·`rollback-aws`, `draft-release-notes`, `eval-summaries` — **한 번도 실제 실행하지 않음** |
-| Actions 워크플로 (`ci.yml`, `pipeline.yml`) | 작성·정적 테스트 통과. **GitHub 에서 한 번도 실행되지 않음** |
-| 실제 Gemini 요약 | **아직 없음** (키 없음). mock 으로만 동작 확인 |
-| 저장소 | 로컬 git 만 있음 (커밋 안 함, remote 없음) |
+| Actions 워크플로 (`ci.yml`, `pipeline.yml`) | **2026-12-12 첫 실행 성공** (사이트 https://bbbj00.github.io/joblens/ , Issue #1, `data` 브랜치). 스케줄 자동 실행은 미확인 |
+| 실제 Gemini 요약 | 있음. 5건 채점 결과 사실 오류 없음 3/5(60%) — 목표(90%) 미달. 429 한도 초과 대응(F13) 구현, **푸시 전** |
+| 저장소 | 공개 저장소 `bbbj00/joblens` (main). 로컬에 커밋 안 된 변경 있음 (429 대응, PRD 지표) |
 | AWS | 연결 안 됨 (보조 경로, 선택) |
 
 ## 1. 확정 사항 (ADR 0001)

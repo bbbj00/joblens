@@ -43,7 +43,9 @@ class AnthropicClient(LLMClient):
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             # 응답 본문에 키가 에코되지는 않지만, 안전하게 상태 코드만 노출한다.
-            raise LLMError(f"Anthropic HTTP {exc.code}", fatal=exc.code in FATAL_HTTP) from exc
+            raise LLMError(
+                f"Anthropic HTTP {exc.code}", fatal=exc.code in FATAL_HTTP, rate_limited=exc.code == 429
+            ) from exc
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
             raise LLMError(f"Anthropic 호출 실패: {type(exc).__name__}") from exc
 

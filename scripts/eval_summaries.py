@@ -27,7 +27,7 @@ DEFAULT_STORE = os.path.join(ROOT, "data", "local-store.json")
 
 def cmd_sample(a):
     store = FileStore(a.store)
-    jobs = ev.select_sample(store.all(), a.n, a.seed)
+    jobs = ev.select_sample(store.all(), a.n, a.seed, a.prompt_version, a.model)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     n = ev.write_sample_csv(a.out, jobs)
     print(f"표본 {n}건 → {a.out}")
@@ -59,6 +59,8 @@ def main():
     s.add_argument("--store", default=DEFAULT_STORE)
     s.add_argument("--n", type=int, default=5)
     s.add_argument("--seed", type=int, default=1)
+    s.add_argument("--prompt-version", default="", help="이 프롬프트 버전의 요약만 (예: v2)")
+    s.add_argument("--model", default="", help="이 모델의 요약만 (예: gemini-3.5-flash-lite)")
     s.add_argument("--out", required=True)
     s.set_defaults(fn=cmd_sample)
     r = sub.add_parser("report")

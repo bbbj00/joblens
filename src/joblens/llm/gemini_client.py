@@ -3,7 +3,7 @@
 - 키는 URL 이 아니라 헤더(x-goog-api-key)로 보낸다 (로그·오류에 URL 이 남아도 키가 새지 않도록).
 - JSON 응답을 요청한다(responseMimeType). 형식 검증은 summarizer 가 한다.
 - 무료 티어의 한도(분당/일일 요청 수)는 문서에 공개되지 않아 AI Studio 에서 확인해야 한다.
-  한도 초과(429)는 일시 오류로 보고 공고를 pending 으로 남겨 다음 실행에서 재시도한다.
+  한도 초과(429)는 rate_limited 로 표시한다: 수집기가 실행을 멈추고 공고는 pending 으로 이월한다.
 - 무료 티어는 입력 데이터가 제품 개선에 쓰인다 (공식 가격 안내) → 공개 공고 텍스트만 보낸다.
 """
 
@@ -39,12 +39,33 @@ class GeminiClient(LLMClient):
             opener,
         )
 
+    @staticmethod
+    def _quota_facts(details) -> str:
+        """오류 상세에서 '어떤 한도인지(quotaId)·한도 값·재시도 대기'만 뽑는다. 형식이 달라도 예외를 내지 않는다."""
+        facts = []
+        if not isinstance(details, list):
+            return ""
+        for d in details:
+            if not isinstance(d, dict):
+                continue
+            viol = d.get("violations")
+            for v in viol if isinstance(viol, list) else []:
+                if isinstance(v, dict):
+                    qid, val = v.get("quotaId") or v.get("quotaMetric"), v.get("quotaValue")
+                    if qid:
+                        facts.append(f"quota={qid}" + (f" 한도={val}" if val else ""))
+            if d.get("retryDelay"):
+                facts.append(f"재시도 대기={d['retryDelay']}")
+        return ", ".join(str(f)[:120] for f in facts[:4])
+
     def _reason(self, exc) -> str:
-        """오류 응답에서 상태·사유만 짧게 뽑는다 (원인 파악용). 키가 에코돼도 지운다."""
+        """오류 응답에서 상태·한도 종류·사유만 짧게 뽑는다 (원인 파악용). 키가 에코돼도 지운다."""
         try:
             err = json.loads(exc.read().decode("utf-8", "replace")).get("error") or {}
-            text = f"{err.get('status', '')} {err.get('message', '')}".strip()
-            text = text.replace(self._key, "***")[:160]
+            facts = self._quota_facts(err.get("details"))
+            # 긴 메시지가 잘려도 한도 정보가 남도록 상세를 앞에 둔다
+            text = f"{err.get('status', '')} {('[' + facts + '] ') if facts else ''}{err.get('message', '')}".strip()
+            text = text.replace(self._key, "***")[:400]
             return f" ({text})" if text else ""
         except Exception:
             return ""
@@ -71,7 +92,9 @@ class GeminiClient(LLMClient):
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             raise LLMError(
-                f"Gemini HTTP {exc.code}{self._reason(exc)}", fatal=exc.code in FATAL_HTTP
+                f"Gemini HTTP {exc.code}{self._reason(exc)}",
+                fatal=exc.code in FATAL_HTTP,
+                rate_limited=exc.code == 429,
             ) from exc  # URL 은 노출하지 않는다
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
             raise LLMError(f"Gemini 호출 실패: {type(exc).__name__}") from exc

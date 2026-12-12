@@ -62,6 +62,7 @@ def run(
         "retried": 0,
         "closed": 0,
         "board_errors": 0,
+        "rate_limited": False,
         "deferred": 0,
         "tokens_in": 0,
         "tokens_out": 0,
@@ -125,7 +126,12 @@ def run(
                 stats["deferred"] = len(pending) - idx
                 log(f"[collector] 중단: 재시도로 해결되지 않는 오류 — {stats['aborted']}")
                 break
-            job.attempts += 1  # 스로틀링·5xx·네트워크: 다음 실행에서 다시 시도
+            if exc.rate_limited:  # 한도 초과: 더 호출해도 소용없고 공고 탓도 아니다 → 멈추고 이월 (시도 횟수 불변)
+                stats["rate_limited"] = True
+                stats["deferred"] = len(pending) - idx
+                log(f"[collector] 한도 초과로 요약을 멈춤, {stats['deferred']}건 이월 — {str(exc)[:400]}")
+                break
+            job.attempts += 1  # 5xx·네트워크: 다음 실행에서 다시 시도
             job.fail_reason = str(exc)[:200]
             if job.attempts >= MAX_ATTEMPTS:
                 job.status = "failed"
