@@ -10,6 +10,16 @@ GitHub Actions ─ pipeline.yml ─┬─ collect: data 브랜치에서 상태 �
 ```
 
 - 저장소는 **공개**여야 무료로 Actions·Pages 를 쓸 수 있다.
+
+## CI / CD 구조
+
+| | 트리거 | 하는 일 |
+|---|---|---|
+| **CI** `ci.yml` | `main` push, PR | Linux(Python 3.13·3.14)에서 테스트. 비밀값 없음·읽기 전용 |
+| **CD** `pipeline.yml` | 매일 21:00 UTC 스케줄, 수동 실행 | `test` 게이트 → `collect`(수집·요약·알림·상태 저장) → `deploy`(Pages) |
+
+- **테스트 게이트:** `pipeline.yml` 의 `test` job 이 실패하면 수집·요약·배포가 시작되지 않는다 (무료 LLM 한도도 쓰지 않는다).
+- **push 로는 배포되지 않는다:** 코드·웹을 바꿔도 다음 스케줄이나 수동 실행(`gh workflow run pipeline.yml`)까지 사이트는 그대로다. push 마다 배포하지 않는 이유는 파이프라인이 Gemini 무료 한도와 하루 50건 상한을 쓰기 때문이다. (LLM 호출 없이 사이트만 다시 게시하는 push 트리거는 아직 만들지 않았다.)
 - 공고 **본문은 저장·게시하지 않는다.** 사이트와 `data` 브랜치에는 요약·태그·메타·원문 링크만 있다.
 - mock 요약은 게시되지 않는다 (파이프라인이 거부). 실제 Gemini 요약이 하나도 없으면 첫 배포도 실패한다.
 

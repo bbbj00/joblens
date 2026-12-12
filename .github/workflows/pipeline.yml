@@ -14,7 +14,24 @@ concurrency:
 permissions: {}
 
 jobs:
+  # 테스트 게이트: 실패하면 수집·요약·배포(와 무료 LLM 한도 소모)가 시작되지 않는다. 비밀값 없음, 읽기 전용.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+      - name: 테스트 (통과해야 수집·요약·배포로 넘어간다)
+        run: python -m unittest discover -s tests -p "test_*.py"
+
   collect:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

@@ -127,5 +127,39 @@ class PipelineWorkflow(unittest.TestCase):
         self.assertRegex(pushes[0], r"--force .*\bdata$")
 
 
+class PipelineTestGate(unittest.TestCase):
+    """배포 파이프라인은 테스트가 통과해야만 수집·요약·배포를 시작한다 (실패 시 무료 한도도 쓰지 않는다)."""
+
+    def setUp(self):
+        self.text = read("pipeline.yml")
+        self.assertIn("\n  test:\n", self.text)
+        _, rest = self.text.split("\n  test:\n", 1)
+        self.test_job, self.after = rest.split("\n  collect:\n", 1)
+
+    def test_test_job_exists_before_collect(self):
+        self.assertLess(self.text.index("\n  test:\n"), self.text.index("\n  collect:\n"))
+
+    def test_collect_needs_test(self):
+        collect = self.after.split("\n  deploy:")[0]
+        self.assertRegex(collect, r"(?m)^    needs: test\s*$")
+
+    def test_deploy_still_needs_collect(self):
+        self.assertIn("needs: collect", self.text.split("\n  deploy:")[1])
+
+    def test_test_job_runs_the_same_command_as_ci(self):
+        self.assertIn('python -m unittest discover -s tests -p "test_*.py"', self.test_job)
+
+    def test_test_job_is_read_only_and_has_no_secrets(self):
+        self.assertIn("contents: read", self.test_job)
+        self.assertNotIn("write", self.test_job)
+        self.assertNotIn("secrets.", self.test_job)
+        self.assertNotIn("GEMINI", self.test_job)
+        self.assertIn("persist-credentials: false", self.test_job)
+        self.assertIn("timeout-minutes", self.test_job)
+
+    def test_secret_is_still_only_in_the_summary_step(self):
+        self.assertEqual(self.text.count("secrets.GEMINI_API_KEY"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
