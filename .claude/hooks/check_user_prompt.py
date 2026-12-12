@@ -18,8 +18,8 @@ if hit:
                 "decision": "block",
                 "reason": (
                     f"프롬프트에 {label}로 보이는 값이 있습니다. "
-                    "제거한 뒤 다시 요청하세요. 키는 터미널(aws configure)이나 "
-                    "SSM 명령으로 직접 입력하세요."
+                    "제거한 뒤 다시 요청하세요. 키는 터미널 환경변수나 `gh secret set 이름` 의 프롬프트로 "
+                    "직접 입력하세요 (채팅·명령줄에 값을 쓰지 않습니다)."
                 ),
             },
             ensure_ascii=False,

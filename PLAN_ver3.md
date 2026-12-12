@@ -52,8 +52,8 @@
 - [ ] 스케줄 자동 실행(매일 21:00 UTC) 실제 동작 확인 — 미확인
 
 ### C. 품질·증거
-- [ ] 🤖 훅 ON/OFF 대조 시나리오 정리 (`gh repo delete`, `gh secret set --body`, 키 패턴 포함), 전역 훅 상태 기록·복원
-- [ ] 👤 대조 화면 녹화 (시나리오는 Claude)
+- [x] 🤖 훅 ON/OFF 대조 시나리오 10건 시연·기록 (`scripts/hook_demo.py`, `docs/evidence/hooks-onoff-2026-12-12.md`)
+- [ ] (선택) Claude Code 세션에서 훅을 직접 끄고 대조 — 전역 gstack 훅 상태 기록·복원이 필요해 하지 않음
 - [ ] 🤖 gstack `/review` 를 Pages 전환 이후 변경에 재실행, 수정/보류/거절 기록
 - [ ] 🤖 `/qa` 를 배포 URL 대상으로 실행
 

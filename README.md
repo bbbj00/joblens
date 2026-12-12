@@ -24,6 +24,7 @@ Actions(하루 1회) ─▶ Greenhouse 공개 API ─▶ 신입/인턴 필터 �
 python -m unittest discover -s tests -p "test_*.py"             # 테스트
 python scripts/local.py collect stripe --provider mock --limit 10   # 로컬 시험 (mock: 개발용, 게시 불가)
 python scripts/local.py serve                                     # http://127.0.0.1:8000
+python scripts/hook_demo.py --real-off                            # 훅 ON/OFF 대조 시연 10건 (위험 명령은 실행하지 않음)
 ```
 
 실제 요약은 `--provider gemini` 와 터미널 환경변수 `GEMINI_API_KEY` 가 필요합니다. **키를 코드·채팅·파일에 쓰지 마세요.**
@@ -34,7 +35,7 @@ python scripts/local.py serve                                     # http://127.0
 | 경로 | 내용 |
 |---|---|
 | `src/joblens/` | 수집·요약·상태·정적 내보내기 코어 (AWS Lambda 와 공유) |
-| `scripts/` | `pipeline.py`(Actions 용), `local.py`(로컬), `eval_summaries.py`(품질 평가) |
+| `scripts/` | `pipeline.py`(Actions 용), `local.py`(로컬), `eval_summaries.py`(품질 평가), `hook_demo.py`(훅 ON/OFF 시연) |
 | `web/` | 단일 HTML + `filter.js` (정적 모드 / API 모드) |
 | `.github/workflows/` | `ci.yml`(테스트), `pipeline.yml`(수집·요약·배포·알림) |
 | `.claude/hooks/` | 안전 가드레일 7종 (fail-closed) |
@@ -45,6 +46,7 @@ python scripts/local.py serve                                     # http://127.0
 ## 안전 체계 (요약)
 
 - **Hooks:** 위험 AWS·셸·`gh` 명령 차단, 코드·프롬프트 속 비밀값 차단, 테스트 실패 시 종료 불가. 우회 가능성과 보강은 [docs/security.md](docs/security.md).
+- **훅 ON/OFF 시연 (10건):** 알려진 위험 패턴 10건이 실제 훅에서 모두 차단되고, 정상 작업 6건은 막히지 않았습니다. OFF는 위험한 AWS·`gh` 명령을 실행하지 않는 시뮬레이션이며, 재귀 삭제와 강제 push만 임시 폴더·로컬 저장소에서 실제로 재현했습니다. 정적 규칙의 한계(변수·`eval` 우회)와 `gh` 규칙의 미검토 상태는 문서에 적었습니다. [docs/evidence/hooks-onoff-2026-12-12.md](docs/evidence/hooks-onoff-2026-12-12.md)
 - **Skills:** 배포·복구는 사용자가 직접 호출할 때만, 승인 단계를 거칩니다. [docs/skills.md](docs/skills.md).
 - **리뷰 증거:** gstack `/qa`·`/review` 결과와 수정/보류/거절 기록은 `docs/evidence/`.
 
@@ -56,6 +58,7 @@ python scripts/local.py serve                                     # http://127.0
 - 무료 티어 입력은 Google 제품 개선에 쓰일 수 있어 공개 채용공고만 보냅니다.
 - 공개 저장소는 60일간 활동이 없으면 스케줄 워크플로가 자동 중지됩니다.
 - 파이프라인은 수동 실행으로만 확인했고 매일 스케줄 실행은 아직 확인하지 못했습니다.
+- 훅 ON/OFF 대조는 스크립트 시연입니다. Claude Code 세션에서 훅을 직접 끄고 같은 명령을 실행한 대조는 하지 않았습니다.
 - 이 저장소에서 `test` 가 실패할 때 배포가 막히는 경로는 실제로 시험하지 않았습니다 (성공 경로만 확인).
 
 ## 라이선스·출처
