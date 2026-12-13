@@ -29,7 +29,7 @@ config/boards.txt ─▶ Greenhouse 공개 API ─▶ 정규화·필터(신입/�
 - **호출 상한:** `CappedClient` 가 LLM 호출 직전에 상한을 원자적으로 차감한다 (스키마 재시도 포함).
 - **게시 안전장치:** `static_export` 는 `PUBLIC_FIELDS` 만 내보내고 mock 요약이 섞이면 거부한다. 요약된 공고가 0건이면 배포하지 않는다.
 - **오류 분류:** 키·모델 오류(400/401/403/404)는 치명(실행 중단·배포 안 함). **429(무료 한도 초과)는 그 실행의 요약을 멈추고 남은 공고를 이월하며 시도 횟수에 넣지 않는다.** 5xx·네트워크는 일시 오류(최대 3회 재시도). 긴 문장(160자 초과)은 한 번 재시도하고 그래도 길면 경계에서 "…"로 줄인다.
-- **웹 두 모드:** `config.json` 의 `mode` 가 `static` 이면 `data/jobs.json` 을 받아 `filter.js` 로 거르고, 아니면 API 를 호출한다. 두 필터 구현은 테스트로 같은 결과를 보장한다.
+- **웹 두 모드:** `config.json` 의 `mode` 가 `static` 이면 `data/jobs.json` 을 받고, 아니면 API(`/jobs?limit=100`)에서 받는다. 두 모드 모두 **같은 화면 로직(`web/filter.js`)**으로 거르고 묶는다. 화면 검색은 단어 시작 일치·태그 정규화로 서버의 `q`(부분 일치)와 **의도적으로 다르며**, 이 규칙은 `tests/test_web_logic.py`(node)가 검증한다. 파이프라인이 내보내는 공개 필드와 화면의 계약은 `tests/test_static_site.py` 가 확인한다.
 
 ## CI / CD
 `ci.yml`(push·PR 테스트) 과 `pipeline.yml`(스케줄·수동: `test` 게이트 → `collect` → `deploy`). push 만으로는 배포되지 않는다. 자세한 내용은 `docs/deploy-pages.md`.

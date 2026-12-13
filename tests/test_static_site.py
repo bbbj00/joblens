@@ -144,58 +144,77 @@ class PipelineScript(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.args.out, "digest.md")))
 
 
+# 예전에는 이 자리에 "화면 필터 결과 == 서버 API 필터 결과" 패리티 테스트가 있었다. UI 개편(2026-12-13)으로 화면 검색은
+# 단어 시작 일치·태그 정규화처럼 의도적으로 서버와 달라졌다. 화면 규칙 자체는 tests/test_web_logic.py 가 검증한다.
+# 여기서는 파이프라인이 내보내는 공개 데이터와 화면의 계약(필드)이 맞는지만 확인한다.
+
+
 @unittest.skipUnless(shutil.which("node"), "node 가 없어 건너뜀")
-class ClientFilterParity(unittest.TestCase):
-    def test_client_filter_matches_api(self):
+class ExportContract(unittest.TestCase):
+    UI_FIELDS = {
+        "job_id", "company", "title", "location", "url", "posted_at", "summary", "tags", "experience_level", "llm_provider",
+    }
+
+    def test_ui_reads_only_fields_the_export_publishes(self):
+        self.assertTrue(self.UI_FIELDS <= set(api.PUBLIC_FIELDS))
+
+    def test_real_export_payload_runs_through_the_ui_logic(self):
         s = InMemoryStore()
-        specs = [
-            (1, ("aws", "python"), "intern", "Cloud Intern", "Acme"),
-            (2, ("python",), "new_grad", "Data Engineer, New Grad", "Beta Corp"),
-            (3, ("aws",), "junior", "Junior DevOps", "Acme"),
-            (4, ("go", "aws", "k8s"), "intern", "Platform Intern", "Gamma"),
-        ]
-        for i, tags, lvl, title, comp in specs:
-            s.put(done(i, tags=tags, level=lvl, title=title, company=comp))
-        queries = [
-            {},
-            {"tag": "aws"},
-            {"q": "DEVOPS"},
-            {"level": "intern"},
-            {"company": "acme"},
-            {"tag": "aws", "level": "intern", "q": "platform"},
-            {"q": "없는검색어"},
-        ]
-        want = [
-            [j["job_id"] for j in api.list_jobs(s, {**q, "limit": "100"})["jobs"]] for q in queries
-        ]
-        want_tags = api.list_tags(s)["tags"]
+        s.put(done(1, tags=("python", "stripe"), title="Cloud Intern", company="Stripe"))
+        s.put(done(2, tags=("python",), level="new_grad", title="Cloud Intern", company="Stripe"))
         jobs = export_jobs(s, "t")["jobs"]
         script = (
-            "const f=require(process.argv[1]);"
-            "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));"
-            "console.log(JSON.stringify({r:d.q.map(q=>f.filterJobs(d.jobs,q).map(j=>j.job_id)),"
-            "t:f.topTags(d.jobs,30)}));"
+            "const f=require(process.argv[1]);const jobs=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+            "const st={q:'cl',level:'',companies:new Set(),tags:new Set()};"
+            "const vis=jobs.filter(j=>f.matches(j,st));const g=f.groupJobs(vis,'new');"
+            "console.log(JSON.stringify({n:vis.length,groups:g.length,tags:f.jobTags(jobs[0])}));"
         )
         p = subprocess.run(
             ["node", "-e", script, os.path.join(ROOT, "web", "filter.js")],
-            input=json.dumps({"jobs": jobs, "q": queries}),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
+            input=json.dumps(jobs), capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(p.returncode, 0, p.stderr)
         got = json.loads(p.stdout)
-        self.assertEqual(got["r"], want)
-        self.assertEqual(got["t"], want_tags)
+        self.assertEqual((got["n"], got["groups"]), (2, 1))   # 같은 회사·제목 2건이 한 행으로 묶인다
+        self.assertEqual(got["tags"], ["python"])             # 회사명 태그(stripe)는 표시에서 빠진다
 
 
 class IndexHtml(unittest.TestCase):
-    def test_static_mode_uses_text_content_only(self):
+    def setUp(self):
         with open(os.path.join(ROOT, "web", "index.html"), encoding="utf-8") as f:
-            html = f.read()
-        self.assertIn('src="filter.js"', html)
-        self.assertNotIn("innerHTML", html)
-        self.assertIn("cfg.mode", html)
+            self.html = f.read()
+        with open(os.path.join(ROOT, "web", "filter.js"), encoding="utf-8") as f:
+            self.js = f.read()
+
+    def test_external_text_is_never_parsed_as_html(self):
+        for bad in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function"):
+            with self.subTest(bad=bad):
+                self.assertNotIn(bad, self.html)
+                self.assertNotIn(bad, self.js)
+
+    def test_filter_logic_is_loaded_before_the_inline_script_and_has_no_dom(self):
+        self.assertLess(self.html.index('src="filter.js"'), self.html.index("window.JobLensFilter"))
+        self.assertNotIn("document.", self.js)   # 순수 로직: node 테스트 가능해야 한다
+
+    def test_both_data_modes_are_kept(self):
+        self.assertIn("cfg.mode", self.html)     # 정적 모드(GitHub Pages)
+        self.assertIn("cfg.apiBase", self.html)  # API 모드(로컬 서버·AWS)
+
+    def test_external_links_are_safe(self):
+        self.assertIn('rel = "noopener noreferrer"', self.html)
+        self.assertIn("safeUrl", self.html)      # http/https 만 링크로 허용
+
+    def test_no_third_party_resources(self):
+        for needle in ("http://", "https://cdn", "<link rel=\"stylesheet\""):
+            self.assertNotIn(needle, self.html)
+
+    def test_search_term_is_not_shown_as_a_filter_chip(self):
+        # 검색어는 검색창이 이미 보여 준다. 칩으로 또 만들면 목록 위에 어색한 중복이 생긴다 (2026-12-13 지적)
+        chips = self.html[self.html.index("function renderActive"):self.html.index("function rowFor")]
+        self.assertNotIn("state.q", chips)
+
+    def test_browser_storage_failures_are_tolerated(self):
+        self.assertGreaterEqual(self.html.count("catch (_)"), 3)   # localStorage 접근은 모두 try/catch
 
 
 if __name__ == "__main__":
