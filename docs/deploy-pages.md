@@ -49,7 +49,7 @@ GitHub Actions ─ pipeline.yml ─┬─ collect: data 브랜치에서 상태 �
 | 최신성 | 페이지 상단 "마지막 갱신", 또는 `data/jobs.json` 의 `generated_at` |
 | 본문 미게시 | `data/jobs.json` 에 `content` 필드가 없다 |
 | 하루 호출 상한 | 실행 로그의 stats 와 `state/store.json` 의 `usage` (하루 50건) |
-| 알림 | 저장소 Issues 에 하루 1건 (새 공고가 있을 때만) |
+| 알림 | 저장소 Issues 에 하루 1건 (새 공고가 있을 때만). **메일로 받으려면 저장소를 Watch(All Activity 또는 Custom → Issues)로 설정해야 한다.** 2026-12-12 확인: Issue #1·#2 가 생성됐지만 그 시점의 알림 목록에는 Issue 알림이 없었다(CI 실패 알림만 있음). 구독 상태는 API 권한(`notifications`)이 없어 읽지 못했다(처음 "Watch 안 함"으로 본 것은 권한 거부를 구독 없음으로 오해한 것). 이후 사용자가 Watch(Custom → Issues)와 계정 이메일 알림을 설정했지만, **메일 도착은 아직 확인하지 못했다** |
 
 ## 운영 시 알아둘 것 (실제로 겪을 수 있는 것)
 
