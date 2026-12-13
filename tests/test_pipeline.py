@@ -192,11 +192,12 @@ class CollectorRun(unittest.TestCase):
         s = self.run_once(store, FakeLLM([]), [raw_job(1, title="Senior Staff Engineer")])
         self.assertEqual(s["new"], 0)
 
-    def test_daily_cap_defers_to_next_run(self):
+    def test_daily_cap_skips_the_rest_instead_of_carrying_over(self):
         store, llm = InMemoryStore(), FakeLLM([])
         s1 = self.run_once(store, llm, [raw_job(1), raw_job(2), raw_job(3)], cap=2)
-        self.assertEqual((s1["summarized"], s1["deferred"]), (2, 1))
-        self.assertEqual(len(store.by_status("pending")), 1)
+        self.assertEqual((s1["summarized"], s1["skipped"]), (2, 1))
+        self.assertEqual(len(store.by_status("pending")), 0)
+        self.assertEqual(len(store.by_status("skipped")), 1)
         # 상한이 이미 소진된 날에는 호출하지 않는다
         s2 = self.run_once(store, llm, [], cap=2)
         self.assertEqual(s2["summarized"], 0)

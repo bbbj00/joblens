@@ -373,8 +373,9 @@ class DailyCapIsPerCall(unittest.TestCase):
         st, llm = InMemoryStore(), Scripted([])
         run(st, llm, [raw_job(i) for i in range(1, 5)], cap=3)
         run(st, llm, [], cap=3)
-        self.assertEqual(llm.calls, 3)
-        self.assertEqual(len(st.by_status("pending")), 1)
+        self.assertEqual(llm.calls, 3)  # 두 번째 실행은 남은 상한이 없어 호출하지 않는다
+        self.assertEqual(len(st.by_status("pending")), 0)
+        self.assertEqual(len(st.by_status("skipped")), 1)  # 한도로 못 한 공고는 이월하지 않고 건너뜀
 
     def test_pending_jobs_are_processed_newest_first(self):
         st, llm = InMemoryStore(), Scripted([])

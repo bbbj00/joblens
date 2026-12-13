@@ -39,7 +39,7 @@ class Job:
     collected_at: str = ""
     board: str = ""  # 수집한 보드 이름 (게시판에서 사라진 공고를 closed 로 표시할 때 사용)
     # 요약 단계에서 채워진다
-    status: str = "pending"  # pending | done | failed | closed (게시판에서 내려감)
+    status: str = "pending"  # pending | done | failed | closed (게시판에서 내려감) | skipped (한도로 건너뜀, 다시 요약하지 않음)
     summary: List[str] = field(default_factory=list)
     tags: List[str] = field(default_factory=list)
     experience_level: str = ""

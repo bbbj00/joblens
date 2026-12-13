@@ -41,12 +41,12 @@ def rate_limited():
 
 
 class Collector429(unittest.TestCase):
-    def test_run_stops_at_first_429_and_defers_the_rest(self):
+    def test_run_stops_at_first_429_and_skips_the_rest(self):
         store = InMemoryStore()
         llm = FakeLLM([GOOD, rate_limited(), GOOD, GOOD])  # 2번째 호출에서 한도 초과
         s = run(store, llm, [raw_job(i) for i in range(1, 5)])
         self.assertEqual(llm.calls, 2)  # 한도 초과 뒤에는 더 호출하지 않는다
-        self.assertEqual((s["summarized"], s["deferred"]), (1, 3))
+        self.assertEqual((s["summarized"], s["skipped"]), (1, 3))
         self.assertTrue(s["rate_limited"])
 
     def test_429_does_not_count_as_an_attempt_or_fail_the_job(self):
@@ -54,7 +54,8 @@ class Collector429(unittest.TestCase):
         for _ in range(collector.MAX_ATTEMPTS + 2):  # 여러 번 실행해도
             run(store, FakeLLM([rate_limited()]), [raw_job(1)])
         job = store.all()[0]
-        self.assertEqual((job.status, job.attempts), ("pending", 0))
+        # 429 는 실패(failed)로 굳지 않고 시도 횟수도 올리지 않는다. 한도로 못 한 공고는 건너뜀(skipped)으로 기록된다
+        self.assertEqual((job.status, job.attempts), ("skipped", 0))
 
     def test_normal_run_reports_not_rate_limited(self):
         s = run(InMemoryStore(), FakeLLM([]), [raw_job(1)])

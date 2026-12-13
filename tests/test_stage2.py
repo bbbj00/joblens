@@ -9,6 +9,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 
 from joblens import collector  # noqa: E402
+from joblens.llm.base import LLMError  # noqa: E402
 from joblens.sources import greenhouse  # noqa: E402
 from joblens.store import FileStore, InMemoryStore  # noqa: E402
 from test_pipeline import FakeLLM, raw_job  # noqa: E402
@@ -78,20 +79,28 @@ class ContentNotStored(unittest.TestCase):
     def test_file_has_no_body_but_pending_jobs_are_refetched(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "state.json")
-            run(FileStore(path, keep_content=False), {"a": [raw_job(1), raw_job(2)]}, cap=1)
+            # 치명 오류(키 문제)로 요약이 중단되면 공고는 pending 으로 남는다 (한도로 못 한 공고는 skipped 라 해당 없음)
+            run(
+                FileStore(path, keep_content=False),
+                {"a": [raw_job(1), raw_job(2)]},
+                llm=FakeLLM([LLMError("key bad", fatal=True)]),
+            )
             with open(path, encoding="utf-8") as f:
                 raw = f.read()
             self.assertNotIn("We build things on AWS", raw)
             self.assertTrue(all(j["content"] == "" for j in json.loads(raw)["jobs"].values()))
-            # 다음 실행: 저장소에 본문이 없어도 다시 가져와서 이월된 공고를 요약한다
+            # 다음 실행: 저장소에 본문이 없어도 다시 가져와서 pending 공고를 요약한다
             store = FileStore(path, keep_content=False)
+            self.assertEqual({j.status for j in store.all()}, {"pending"})
             s = run(store, {"a": [raw_job(1), raw_job(2)]})
-            self.assertEqual(s["summarized"], 1)
+            self.assertEqual(s["summarized"], 2)
             self.assertEqual({j.status for j in store.all()}, {"done"})
 
     def test_pending_without_body_waits_when_board_unavailable(self):
         store = InMemoryStore()
-        run(store, {"a": [raw_job(1)]}, cap=0)
+        run(
+            store, {"a": [raw_job(1)]}, llm=FakeLLM([LLMError("key bad", fatal=True)])
+        )  # pending 으로 남긴다
         j = store.all()[0]
         j.content = ""
         store.put(j)  # 본문을 저장하지 않는 저장소(FileStore keep_content=False)를 다시 읽은 상태

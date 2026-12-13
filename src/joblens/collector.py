@@ -36,6 +36,14 @@ class CappedClient(LLMClient):
         return self._inner.complete(system, user, max_tokens)
 
 
+def skip_rest(jobs, store, reason: str) -> int:
+    """남은 공고를 skipped 로 기록한다 (다시 요약하지 않고, 사이트·알림에도 나오지 않는다). 건너뛴 개수를 반환."""
+    for job in jobs:
+        job.status, job.fail_reason = "skipped", reason
+        store.put(job)
+    return len(jobs)
+
+
 def now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -63,7 +71,7 @@ def run(
         "closed": 0,
         "board_errors": 0,
         "rate_limited": False,
-        "deferred": 0,
+        "skipped": 0,
         "tokens_in": 0,
         "tokens_out": 0,
         "aborted": "",
@@ -97,7 +105,8 @@ def run(
                     store.put(old)
                     stats["closed"] += 1
 
-    # 2) 요약: 최신 공고부터, 하루 상한 안에서만. 남는 공고는 pending 으로 두어 다음 실행에서 이월
+    # 2) 요약: 최신 공고부터, 하루 상한 안에서만. 한도(상한·429)로 못 한 공고는 이월하지 않고 skipped 로 버린다
+    #    (상태에서 지우면 보드에 남은 공고가 다음 실행에 신규로 다시 잡히므로, skipped 로 기록해 다시 요약하지 않는다)
     capped = CappedClient(client, store, day, daily_cap)
     pending: List[Job] = sorted(
         store.by_status("pending"), key=lambda j: (j.posted_at, j.collected_at), reverse=True
@@ -110,7 +119,8 @@ def run(
         try:
             s = summarize(job, capped)
         except CapExceeded:
-            stats["deferred"] = len(pending) - idx
+            stats["skipped"] = skip_rest(pending[idx:], store, "하루 호출 상한으로 건너뜀")
+            log(f"[collector] 하루 상한 도달, {stats['skipped']}건 건너뜀 (이월하지 않음)")
             break
         except SummaryError as exc:  # 스키마 위반·빈 본문: 같은 입력은 다시 해도 같으므로 영구 실패
             job.status, job.fail_reason = "failed", str(exc)[:200]
@@ -122,14 +132,13 @@ def run(
             if (
                 exc.fatal
             ):  # 키·모델·권한 설정 오류: 계속해도 전부 실패하므로 중단하고 공고는 pending 으로 둔다
-                stats["aborted"] = str(exc)[:200]
-                stats["deferred"] = len(pending) - idx
+                stats["aborted"] = str(exc)[:200]  # 공고 탓이 아니므로 건너뛰지 않고 pending 으로 둔다
                 log(f"[collector] 중단: 재시도로 해결되지 않는 오류 — {stats['aborted']}")
                 break
-            if exc.rate_limited:  # 한도 초과: 더 호출해도 소용없고 공고 탓도 아니다 → 멈추고 이월 (시도 횟수 불변)
+            if exc.rate_limited:  # 한도 초과: 더 호출해도 소용없다 → 멈추고 남은 공고(이번 공고 포함)는 건너뜀
                 stats["rate_limited"] = True
-                stats["deferred"] = len(pending) - idx
-                log(f"[collector] 한도 초과로 요약을 멈춤, {stats['deferred']}건 이월 — {str(exc)[:400]}")
+                stats["skipped"] = skip_rest(pending[idx:], store, "무료 한도 초과(429)로 건너뜀")
+                log(f"[collector] 한도 초과로 요약을 멈춤, {stats['skipped']}건 건너뜀 — {str(exc)[:400]}")
                 break
             job.attempts += 1  # 5xx·네트워크: 다음 실행에서 다시 시도
             job.fail_reason = str(exc)[:200]
